@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theo dõi làm sạch DN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: navy gradient masthead with customs emblem + pill tabs; soft rounded cards on a pale blue ground; ring, area chart and bars carry the colour. */
+:root{
+  --bg:#edf2fa; --surface:#ffffff; --ink:#14233b; --muted:#5d6e87; --line:#dde6f3;
+  --accent:#0f4bb3; --accent-ink:#ffffff; --accent-soft:#e2ebfa; --done:#0f4bb3; --done-soft:#dfe9fb; --gold:#f5b50a; --red:#d9342b;
+  --ok:#17996a; --ok-soft:#dcf5ea; --warn:#c77a06; --warn-soft:#fff1d6; --bad:#d64545; --bad-soft:#fde4e2;
+  --hd1:#082a6b; --hd2:#1559c0; --shadow:0 6px 22px rgba(24,56,120,.09);
+  --c1:#1c52b5;--c2:#17996a;--c3:#e08a0b;--c4:#8a4fd6;--c5:#d9342b;--c6:#0e9bb5;--c7:#c2398f;--c8:#5a7d1a;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1424; --surface:#131f35; --ink:#e7eefb; --muted:#97a8c3; --line:#243553;
+  --accent:#6aa3ff; --accent-ink:#06142e; --accent-soft:#1a2f55; --gold:#f7c63a; --done:#6aa3ff; --done-soft:#16305c;
+  --ok:#4fd1a0; --ok-soft:#10372d; --warn:#f0b04a; --warn-soft:#3b2c0e; --bad:#ff8a84; --bad-soft:#412021;
+  --hd1:#0a1f4d; --hd2:#15439a; --shadow:0 6px 22px rgba(0,0,0,.35);
+  --c1:#6aa3ff;--c2:#4fd1a0;--c3:#f0b04a;--c4:#b78cf2;--c5:#ff8a84;--c6:#4cc9e0;--c7:#ee7cc2;--c8:#9fcb4a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1424; --surface:#131f35; --ink:#e7eefb; --muted:#97a8c3; --line:#243553;
+  --accent:#6aa3ff; --accent-ink:#06142e; --accent-soft:#1a2f55; --gold:#f7c63a; --done:#6aa3ff; --done-soft:#16305c;
+  --ok:#4fd1a0; --ok-soft:#10372d; --warn:#f0b04a; --warn-soft:#3b2c0e; --bad:#ff8a84; --bad-soft:#412021;
+  --hd1:#0a1f4d; --hd2:#15439a; --shadow:0 6px 22px rgba(0,0,0,.35);
+  --c1:#6aa3ff;--c2:#4fd1a0;--c3:#f0b04a;--c4:#b78cf2;--c5:#ff8a84;--c6:#4cc9e0;--c7:#ee7cc2;--c8:#9fcb4a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+.wrap{max-width:1180px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--hd1)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;color:#fff;background:linear-gradient(105deg,var(--hd1),var(--hd2));
+  margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:14px max(16px,env(safe-area-inset-left,0px)) 0;box-shadow:0 6px 20px rgba(14,44,107,.25);border-bottom:3px solid var(--gold)}
+.head{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{width:54px;height:54px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);flex:none}
+.unit{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:19px;line-height:1.25;margin:1px 0 0;font-weight:700;letter-spacing:-.005em;text-wrap:balance}
+.sub{color:rgba(255,255,255,.78);font-size:12.5px;margin-top:2px}
+.head-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;white-space:nowrap;border:1px solid rgba(255,255,255,.25)}
+main{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+.btn{font:inherit;font-weight:600;font-size:13px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 3px 10px rgba(28,82,181,.18)}
+.btn.primary{background:linear-gradient(135deg,var(--gold),#ffcf4a);color:#3a2a00;border-color:transparent;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.btn.primary:hover{filter:brightness(1.05);color:#3a2a00;transform:translateY(-1px)}
+.btn.sm{padding:5px 13px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.sheet .btn.primary,.panel .btn.primary{background:linear-gradient(135deg,var(--accent),#3b7be0);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0;box-shadow:var(--shadow)}
+.panel h2{font-size:14.5px;margin:0 0 14px;font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel h2::before{content:"";width:5px;height:15px;border-radius:3px;background:linear-gradient(var(--gold),var(--red));align-self:center}
+.panel h2 small{font-weight:500;color:var(--muted)}
+.grid{display:grid;gap:18px}
+.g-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.g-kpi{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.g-two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:860px){.g-hero,.g-two{grid-template-columns:minmax(0,1fr)}.g-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ringbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring{position:relative;width:168px;height:168px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 6px 10px rgba(15,75,179,.28))}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.ring .mid span{font-size:11.5px;color:var(--muted);margin-top:4px}
+.legend{display:flex;flex-direction:column;gap:10px;min-width:170px;flex:1}
+.legend div{display:flex;align-items:center;gap:9px;font-size:13px}
+.legend i{width:12px;height:12px;border-radius:4px;flex:none}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.big{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:22px;font-weight:600;margin-left:6px;opacity:.85}
+.lbl{font-size:12px;color:var(--muted);font-weight:500}
+.dead{background:linear-gradient(140deg,var(--hd1),var(--hd2));color:#fff;border:0;position:relative;overflow:hidden}
+.dead::after{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(245,181,10,.4),transparent 70%)}
+.dead h2::before{background:var(--gold)}
+.dead .lbl{color:rgba(255,255,255,.75)}
+.dead .big{color:#fff}.dead .big small{color:var(--gold)}
+.dead .facts{border-top-color:rgba(255,255,255,.2)}
+.clock{display:flex;align-items:flex-start;gap:6px;position:relative;z-index:1;margin-top:4px}
+.cb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 6px 8px;min-width:84px;text-align:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.cb b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}
+.cb span{display:block;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sep{font-style:normal;font-size:38px;font-weight:700;color:var(--gold);line-height:1;padding-top:10px}
+@media (prefers-reduced-motion:no-preference){.sep{animation:blink 1s steps(2,start) infinite}@keyframes blink{50%{opacity:.25}}}
+@media(max-width:420px){.cb{min-width:64px}.cb b{font-size:34px}.sep{font-size:28px}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);position:relative;z-index:1}
+.fact b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dead .fact b.hl{color:var(--gold)}
+.etabox{margin-top:14px;display:inline-block;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-weight:600;font-size:12.5px;position:relative;z-index:1}
+.kpi{padding:16px 18px;border-radius:18px;border:1px solid transparent;display:flex;flex-direction:column;gap:2px;position:relative;min-width:0;box-shadow:var(--shadow);overflow:hidden}
+.kpi .ic{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.65)}
+.kpi .ic svg{width:22px;height:22px}
+.kpi .n{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+.kpi .s{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85}
+.kpi .lbl{color:inherit;font-weight:600;padding-right:46px;opacity:.9}
+.k-ok{background:linear-gradient(135deg,var(--done-soft),color-mix(in srgb,var(--done-soft) 40%,var(--surface)));color:var(--done);border-color:color-mix(in srgb,var(--done) 25%,transparent)}
+.k-warn{background:linear-gradient(135deg,var(--warn-soft),color-mix(in srgb,var(--warn-soft) 40%,var(--surface)));color:var(--warn);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.k-bad{background:linear-gradient(135deg,var(--bad-soft),color-mix(in srgb,var(--bad-soft) 40%,var(--surface)));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 25%,transparent)}
+.k-mut{background:linear-gradient(135deg,var(--accent-soft),color-mix(in srgb,var(--accent-soft) 40%,var(--surface)));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 25%,transparent)}
+.kpi.link{cursor:pointer;transition:transform .12s}.kpi.link:hover{transform:translateY(-2px)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--accent);font-weight:700;background:var(--accent-soft);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent-soft) 22%,transparent)}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 70%,transparent)}
+tfoot td{background:var(--accent-soft);color:var(--accent)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-da{background:var(--done-soft);color:var(--done)}.p-chua{background:var(--warn-soft);color:var(--warn)}.p-khoa{background:var(--bad-soft);color:var(--bad)}
+.mini{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--line);min-width:110px}
+.mini i{display:block;height:100%}
+.seg-ok{background:linear-gradient(90deg,#0f4bb3,#3f86f0)}.seg-warn{background:linear-gradient(90deg,#e08a0b,#f5b50a)}.seg-bad{background:linear-gradient(90deg,#d64545,#f0716b)}
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.pn{display:flex;align-items:center;gap:10px}
+.who{font-weight:600}
+.muted{color:var(--muted)}.small{font-size:12px}
+.tn{min-width:230px;max-width:360px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=date],input[type=search]{font:inherit;font-size:13px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
+input.note{width:100%;min-width:170px;background:color-mix(in srgb,var(--accent-soft) 40%,var(--surface))}
+.pager{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.attn{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.attn li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.attn b{font-variant-numeric:tabular-nums;min-width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-size:15px}
+.attn li.w b{background:var(--warn-soft);color:var(--warn)}.attn li.r b{background:var(--bad-soft);color:var(--bad)}
+.attn a{color:var(--accent);font-weight:600}
+.lg{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:-4px 0 6px}.lg span{display:inline-flex;align-items:center;gap:7px}.lg i{width:18px;height:6px;border-radius:3px;display:inline-block}
+.hbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+@media(max-width:760px){.hbars{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:minmax(110px,150px) 1fr 34px;gap:10px;align-items:center;font-size:13px}
+.hb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.hb .tr{height:14px;border-radius:8px;background:var(--line);overflow:hidden;display:flex}
+.hb .tr i{display:block;height:100%}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.banner{padding:11px 16px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-weight:500}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,20,48,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--surface);color:var(--ink);border-radius:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:22px 24px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.drop{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;padding:30px 16px;text-align:center;color:var(--accent);cursor:pointer;margin:14px 0;display:block;background:var(--accent-soft);font-weight:600}
+.drop.over,.drop:hover{border-color:var(--accent);filter:brightness(.97)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:14px 0;font-variant-numeric:tabular-nums;padding:14px 16px;border-radius:14px;background:var(--bg)}
+.kv span:nth-child(odd){color:var(--muted)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:14px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));width:0}
+svg text{fill:var(--muted);font-family:var(--font);font-size:11px}
+svg .v{fill:var(--ink);font-weight:700}
+.delta-dn{color:var(--ok);font-weight:700}.delta-up{color:var(--bad);font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media (prefers-reduced-motion:no-preference){.mini i,.hb .tr i{transition:width .5s}}
+
+/* ---- v2: smoother, livelier, phone-first refinements ---- */
+html{scroll-behavior:smooth}
+header{position:relative;top:auto;overflow:hidden;padding-bottom:18px;z-index:1}
+header::before{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(245,181,10,.30),transparent 68%);pointer-events:none}
+header::after{content:"";position:absolute;left:34%;bottom:-150px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%);pointer-events:none}
+.head{position:relative;z-index:1}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:9px max(16px,env(safe-area-inset-left,0px));box-shadow:0 6px 16px rgba(24,56,120,.06)}
+.tabs-in{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tabs a{padding:8px 17px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
+.tabs a:hover{background:var(--accent-soft);color:var(--accent)}
+.tabs a[aria-current="page"]{background:linear-gradient(135deg,var(--accent),#3277e2);color:#fff;box-shadow:0 5px 14px rgba(15,75,179,.32)}
+.btn:active{transform:scale(.97)}
+.panel,.kpi{transition:box-shadow .25s,transform .25s,border-color .25s}
+@media (hover:hover){.panel:hover{box-shadow:0 12px 30px rgba(24,56,120,.14)}.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(24,56,120,.16)}}
+tbody tr td{transition:background .15s}
+.spin{display:block;width:30px;height:30px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes sx{from{transform:scaleX(0)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{from{opacity:0}}
+@keyframes ringin{from{opacity:0;transform:rotate(-200deg) scale(.86)}to{opacity:1;transform:rotate(-90deg) scale(1)}}
+@media (prefers-reduced-motion:no-preference){
+ .enter>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+ .enter>*:nth-child(2){animation-delay:.07s}.enter>*:nth-child(3){animation-delay:.14s}.enter>*:nth-child(4){animation-delay:.21s}.enter>*:nth-child(5){animation-delay:.28s}
+ .enter .ring svg{animation:ringin 1s cubic-bezier(.2,.8,.2,1) .1s both}
+ .enter .hb .tr i,.enter .mini i{transform-origin:left center;animation:sx .9s cubic-bezier(.2,.8,.2,1) .25s both}
+ .enter .br{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.2,.8,.2,1) .35s both}
+ .enter .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .2s ease-out forwards}
+ .enter .ar,.enter .pt{animation:fadein .9s .5s both}
+}
+.rt td.hide-m{}
+@media(max-width:640px){
+ body{font-size:13.5px}
+ header{padding-top:12px;padding-bottom:14px}
+ .head{gap:10px}.brand{gap:10px}.brand img{width:44px;height:44px}
+ .unit{font-size:10.5px;letter-spacing:.06em}
+ h1{font-size:16.5px}.sub{font-size:11.5px}
+ .head-r{width:100%;gap:8px}
+ .head-r .btn{flex:1 1 auto;padding:8px 12px;font-size:12.5px;text-align:center}
+ .chip{font-size:11.5px}
+ .tabs{padding-top:7px;padding-bottom:7px}.tabs a{padding:7px 14px;font-size:13px}
+ main{padding-top:14px;gap:14px}
+ .panel{padding:14px;border-radius:16px}
+ .panel h2{margin-bottom:11px;font-size:14px}
+ .grid{gap:14px}.g-kpi{gap:10px}
+ .kpi{padding:12px;border-radius:14px}.kpi .n{font-size:26px}
+ .kpi .ic{width:32px;height:32px;right:10px;top:10px;border-radius:10px}.kpi .ic svg{width:18px;height:18px}
+ .kpi .lbl{padding-right:36px;font-size:11.5px;line-height:1.35}.kpi .s{font-size:11px}
+ .ring{width:142px;height:142px}.ring .mid b{font-size:26px}
+ .ringbox{gap:14px;justify-content:center}.legend{min-width:100%;gap:8px}
+ .facts{gap:12px;margin-top:12px;padding-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fact b{font-size:20px}.fact .lbl{font-size:11px}
+ .cb{min-width:68px;padding:8px 4px 6px}.cb b{font-size:36px}.sep{font-size:28px;padding-top:6px}
+ .etabox{font-size:12px;padding:6px 12px}
+ .hb{grid-template-columns:minmax(98px,122px) 1fr 24px;gap:8px;font-size:12.5px}
+ .lg{gap:6px 12px;font-size:11.5px}
+ .toolbar select,.toolbar input[type=search],.toolbar input[type=text]{flex:1 1 100%}
+ .pager{justify-content:center}
+ .sheet{padding:18px 16px;border-radius:18px}
+ .tbl-wrap.rtw{border:0;overflow:visible;border-radius:0}
+ .rt{display:block}.rt thead{display:none}.rt tbody,.rt tfoot{display:block}
+ .rt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);position:relative;box-shadow:0 2px 8px rgba(24,56,120,.05)}
+ .rt tfoot tr{background:var(--accent-soft);font-weight:700}
+ .rt td{display:block;border:0!important;padding:0!important;background:transparent!important;text-align:left;min-width:0;max-width:none}
+ .rt td.num,.rt th.num{text-align:left}
+ .rt td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:2px;text-transform:none}
+ .rt td.full,.rt td.nm{grid-column:1/-1}
+ .rt td.nm{order:-3;font-weight:600;padding-right:30px!important}
+ .rt td.chk{position:absolute;right:12px;top:12px}
+ .rt td.hide-m{display:none}
+ .rt.r4 tr{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rt.rl tr{grid-template-columns:1.15fr .8fr 1.25fr}
+ .rt td.s2{grid-column:span 2}
+ .rt td.act .btn{margin:0 6px 4px 0}
+ .rt td .pill{font-size:11.5px;padding:3px 9px}
+ .rt td.act{white-space:normal!important}
+ .rt select,.rt input.note{width:100%}
+ .tn{min-width:0}
+}
+@media(max-width:360px){.kpi .n{font-size:23px}.g-kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+body{margin:0}img{max-width:100%}:root{color-scheme:light}
+.head-r .btn:not(.primary){background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.head-r .btn:not(.primary):hover{background:rgba(255,255,255,.26);color:#fff}
+.chip.warn{background:var(--gold);color:#3a2a00;border-color:transparent}
+</style>
+<script>window.DULIEU={"exportedAt":"2026-12-20T02:21:59.243Z","dn":{"2301131923":{"dt":"CONG TY TNHH KEY TRONIC VIET NAM","mst":"2301131923","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY TNHH GOLDTIG VIỆT NAM","tk":2},"3600728075":{"dt":"CONG TY TNHH MIDORI SAFETY FOOTWEAR VIET NAM; MIDORI ANZEN (THAILAND) CO., LTD/CTY TNHH MIDORI SAFETY FOOTWEAR VN","mst":"3600728075","owner":"Thái Văn Chiến","st":"da","ten":"CÔNG TY TNHH JIA MEI","tk":3,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"3601799054":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","gc":"","mst":"3601799054","owner":"Phạm Ánh Nguyệt","st":"da","ten":"CÔNG TY TNHH TRƯỜNG TOÀN PHÁT","tk":7},"3603729486":{"dt":"CONG TY TNHH MORITO DA NANG","mst":"3603729486","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI DỊCH VỤ HIẾU HẠNH","tk":1},"3603760630":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"3603760630","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY TNHH KỸ THUẬT OAG","tk":2},"3603770212":{"dt":"CONG TY TNHH MORITO DA NANG","mst":"3603770212","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY CỔ PHẦN PHÁT TRIỂN CÔNG NGHỆ CAO HITECH VIỆT NAM","tk":1},"3700940597":{"dt":"CONG TY TNHH MTV YURI ABC DA NANG","mst":"3700940597","owner":"Trịnh Thị Diệp","st":"da","ten":"CÔNG TY TNHH  MỘT THÀNH VIÊN CHÂU HOA VIỆT","tk":2,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"3701492933":{"dt":"YURI ABC DANANG CO. LTD","mst":"3701492933","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY TNHH MTV THÊU LÂM THIÊN BÌNH","tk":4},"3701786429":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"3701786429","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN NAM ANH PHÁT","tk":8},"3703161101":{"dt":"CONG TY SINARAN VIET NAM; CONG TY TNHH SINARAN VIET NAM","mst":"3703161101","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI DỊCH VỤ NHANG HUY KHÔI","tk":2},"3703346906":{"dt":"UNIVERSAL ALLOY CORPORATION VIETNAM  COMPANY LIMITED","mst":"3703346906","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY CP SEMIX","tk":2},"3703359969":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"3703359969","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY CỔ PHẦN VPMT","tk":1},"4000994937":{"dt":"CONG TY TNHH MORITO DA NANG","mst":"4000994937","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH SENDAITECH VIỆT NAM","tk":3},"4001008016":{"done":"2026-12-19","dt":"CONG TY TNHH LTD MATERIAL FAB","gc":"","mst":"4001008016","owner":"Trần Thị Kỳ Duyên","st":"da","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ XÂY DỰNG AN AN SƠN","tk":3},"4001245056":{"dt":"CONG TY TNHH MTV YURI ABC DA NANG","mst":"4001245056","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY CỔ PHẦN TẬP ĐOÀN TIMICO","tk":2},"4001245602":{"done":"2026-12-19","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","gc":"","mst":"4001245602","owner":"Nguyễn Ly Ly","st":"da","ten":"CÔNG TY TNHH THƯƠNG MẠI KỸ THUẬT THÀNH LỘC PHÁT","tk":11},"4001265373":{"dt":"CONG TY TNHH JONE TECH","mst":"4001265373","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT VÀ THƯƠNG MẠI TÂN TRỊNH HOÀ","tk":1},"4001327291":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TNHH VIET NAM TOKAI","mst":"4001327291","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH XE NÂNG HAY","tk":2},"4200519791":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"4200519791","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ PHÁT TRIỂN ĐIỆN MIỀN TRUNG","tk":1},"0401803068":{"dt":"CONG TY TNHH GESIN VIET NAM; CONG TY TNHH KAMUI VIET NAM; CONG TY TNHH TAISAN VIET NAM; CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY; CONG TY TRACH NHIEM HUU HAN DA NANG TELALA","mst":"0401803068","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHIỆP NAM HÀN VIỆT","tk":7},"0400532601":{"mst":"0400532601","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY CỔ PHẦN DỊCH VỤ THƯƠNG MẠI ĐẠI PHÁT","tk":64},"5702204331":{"dt":"DAMEN WORKBOATS B.V.","mst":"5702204331","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ PHÁT TRIỂN XÂY DỰNG CÔNG TRÌNH BẠCH ĐẰNG","tk":1},"0318682788":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","gc":"","mst":"0318682788","owner":"Nguyễn Thị Minh Lý","st":"da","ten":"CÔNG TY TNHH GIẢI PHÁP ĐO LƯỜNG BFF","tk":1},"0400540320":{"mst":"0400540320","owner":"Đặng Minh Trang","st":"da","ten":"CÔNG TY TNHH THƯƠNG MẠI & DỊCH VỤ NGỌC AN","tk":37,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0402206699":{"mst":"0402206699","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH THÊU HOA HẰNG KIM","tk":44},"0304393401":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"0304393401","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY TNHH MARUSE ENGINEERING VIỆT NAM","tk":2},"0314203152":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"0314203152","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY TNHH FUJI THUẬN","tk":2},"0310904051":{"dt":"CONG TY TNHH MORITO DA NANG","mst":"0310904051","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY TNHH VẬN TẢI QUỐC TẾ AURORA","tk":5},"0316242421":{"mst":"0316242421","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH SPX EXPRESS","tk":1},"0109032458":{"dt":"CONG TY TNHH JONE TECH","mst":"0109032458","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH BURNISHING BROTHER VIỆT NAM","tk":7},"0400408160":{"dt":"CONG TY TNHH HOSO VIET NAM","mst":"0400408160","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH Á PHI","tk":10},"4300924264":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"4300924264","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY CP COWATECH MIỀN TRUNG","tk":1},"0400464775":{"mst":"0400464775","owner":"Võ Ngọc Thu Hà","st":"chua","ten":"DOANH NGHIỆP TƯ NHÂN CÁT LÂM","tk":49},"0305906053":{"done":"2026-12-19","dt":"CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","gc":"","mst":"0305906053","owner":"Đỗ Thị Trà My","st":"da","ten":"CÔNG TY TNHH NHẬP KHẨU SẢN XUẤT THƯƠNG MẠI DUY HƯNG","tk":19},"0400437362":{"dt":"CONG TY TNHH AMERICA QUARTZ TECHNOLOGY; CONG TY TNHH CCI VIET NAM; CONG TY TNHH CCI VIET NAM - MST: 4000442527; CONG TY TNHH CCIPY VIET NAM; CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0400437362","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH ĐỨC TRÂN","tk":13},"0401599687":{"dt":"CONG TY TNHH ADVANCE NONWOVEN VIET NAM; CONG TY TNHH DA NANG TELALA; CONG TY TNHH MORITO DA NANG; CONG TY TNHH VIET NAM TOKAI; CONG TY TNHH VIET NAM TOKAI (MST:0401457097)","mst":"0401599687","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN TM & DV DUY NHẬT TRẦN","tk":8},"0318301552":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH FOXLINK DA NANG","mst":"0318301552","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH ELITE ELECTRONIC (VIỆT NAM)","tk":9},"0304626938":{"dt":"CONG TY TNHH MTV YURI ABC DA NANG","mst":"0304626938","owner":"Trần Thị Kỳ Duyên","st":"da","ten":"CÔNG TY TNHH THỊNH GIA HUY","tk":3,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0309018718":{"done":"2026-12-19","dt":"CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM.","gc":"","mst":"0309018718","owner":"Nguyễn Thị Thúy","st":"da","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI VÀ DỊCH VỤ VẠN PHÚ THÀNH","tk":7},"0313804496":{"done":"2026-12-19","dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH DAIWA VIET NAM. MST DN : 0400511094","gc":"","mst":"0313804496","owner":"Đỗ Thị Trà My","st":"da","ten":"CÔNG TY TNHH XUẤT NHẬP KHẨU IMC","tk":21},"0108166233":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0108166233","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY CỔ PHẦN THIẾT BỊ CÔNG NGHIỆP GEIC","tk":2},"0402269064":{"dt":"CONG TY TNHH DIE TU FOXLINK DA NANG; CONG TY TNHH DIEN TU FOXLINK DA NANG","mst":"0402269064","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH ĐIỆN TỬ VIỄN HOA","tk":15},"0402101230":{"dt":"NULL","mst":"0402101230","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY TNHH STILLMAN MANUFACTURING","tk":2},"0312692469002":{"dt":"PRIMETALS TECHNOLOGIES GERMANY GMBH","mst":"0312692469002","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY TNHH KỸ THUẬT CÔNG NGHỆ ĐIỆN TỰ ĐỘNG BIỂN ĐÔNG - CHI NHÁNH ĐÀ NẴNG","tk":1},"0316086733":{"done":"2026-12-19","gc":"","mst":"0316086733","owner":"Vũ Thị Hạnh Dung","st":"da","ten":"CÔNG TY TNHH ISCAR VIỆT NAM","tk":91},"0402335327":{"dt":"CONG TY TNHH LTD MATERIAL FAB","mst":"0402335327","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH RÈM TOÀN UYÊN","tk":1},"0400689962":{"done":"2026-12-19","dt":"CONG TY TNHH SAN PHAM Y TE NOLAN","gc":"","mst":"0400689962","owner":"Lê Thị Huệ","st":"da","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN THƯƠNG MẠI DỊCH VỤ PHÒNG CHÁY CHỮA CHÁY ĐẠI HIỆP","tk":1},"0402015373":{"dt":"CONG TY TNHH KEY TRONIC VIET NAM","mst":"0402015373","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI VÀ ĐÀO TẠO CUNG ỨNG NHÂN LỰC BÁCH ĐẠT","tk":2},"0401780861":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH MAY MAC WHITEX (VIET NAM)","han":"14/08/2023","mst":"0401780861","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ KỸ THUẬT HƯNG PHƯƠNG","tk":1},"0401693376":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0401693376","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY CỔ PHẦN GIẢI PHÁP KỸ THUẬT Ý TƯỞNG","tk":1},"0402035316":{"dt":"CONG TY TNHH SAN XUAT GANG TAY VA SAN PHAM BAO HO LAO DONG (S.G.M)","mst":"0402035316","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY TNHH HY TRADING","tk":3},"0402092392":{"done":"2026-12-19","dt":"PROPERWELL VIETNAM CO., LTD","gc":"","mst":"0402092392","owner":"Vũ Lê Phương Trà","st":"da","ten":"CÔNG TY TNHH GIẢI PHÁP CÔNG NGHỆ PHƯỚC THƯƠNG","tk":2},"0400494385":{"done":"2026-12-19","dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH MAKITECH VIET NAM","gc":"","mst":"0400494385","owner":"Thái Văn Chiến","st":"da","ten":"CÔNG TY TNHH NPT","tk":4},"0107668992":{"dt":"CONG TY TNHH KP AEROSPACE VIET NAM; KP AEROSPACE VIETNAM COMPANY LIMITED","mst":"0107668992","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT VÀ THƯƠNG MẠI HPT VIỆT NAM","tk":1},"0402157811":{"acc":"Vô hiệu hóa","han":"20/11/2024","mst":"0402157811","owner":"Đặng Minh Trang","st":"khoa","ten":"CÔNG TY TNHH  HOÀNG MINH QUỐC","tk":46},"0401362261":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH THIET BI VAT TU NGANH IN MHI","han":"17/08/2026","mst":"0401362261","owner":"Thái Văn Chiến","st":"khoa","ten":"CÔNG TY TNHH RUBBERSOUL VIETNAM","tk":1},"0402184452":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0402184452","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY TNHH THIẾT BỊ KIM LONG PHÁT","tk":4},"0400585547":{"dt":"NULL","mst":"0400585547","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY CỔ PHẦN DỊCH VỤ CÁP TREO BÀ NÀ","tk":1},"0401945400":{"done":"2026-12-19","dt":"CONG TY TNHH KEY TRONIC VIET NAM","gc":"","mst":"0401945400","owner":"Thái Đình Việt","st":"da","ten":"CÔNG TY TNHH NGHIÊN CỨU VÀ PHÁT TRIỂN ASTI VIETNAM","tk":5},"0311906439":{"dt":"CONG TY TNHH MORITO DA NANG","mst":"0311906439","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH HYOGO SHOES (VIỆT NAM)","tk":15},"0313009868":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"0313009868","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY TNHH CƠ KHÍ MPT","tk":2},"0401720220":{"dt":"CONG TY TRACH NHIEM HUU HAN FUKUI VIET NAM","mst":"0401720220","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN CÔNG NGHIỆP FS MAI ANH","tk":2},"0302983028":{"dt":"CONG TY TNHH HOSO VIET NAM","mst":"0302983028","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI U.R.I","tk":17},"0401980010":{"dt":"CONG TY TNHH FUJIKURA AUTOMOTIVE VIET NAM; CONG TY TNHH KP AEROSPACE VIETNAM; CONG TY TNHH MH TEXTILE (VIET NAM)","mst":"0401980010","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH BẢO HỘ HSE TÍN TOÀN","tk":6},"0401401591":{"done":"2026-12-19","gc":"","mst":"0401401591","owner":"Phạm Ánh Nguyệt","st":"da","ten":"CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN ĐỒ HỘP HẠ LONG - ĐÀ NẴNG","tk":225},"0401408371":{"dt":"CONG TY TNHH OISHI INDUSTRIES VIET NAM","mst":"0401408371","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN HÓA NHỰA ĐÀ NẴNG","tk":1},"0402166566":{"dt":"CONG TY TNHH SAN PHAM Y TE NOLAN","mst":"0402166566","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH KỸ THUẬT TIN HỌC MINH HẢI","tk":2},"0402018102":{"done":"2026-12-19","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TRACH NHIEM HUU HAN MABUCHI MOTOR DA NANG","gc":"","mst":"0402018102","owner":"Nguyễn Hữu Có","st":"da","ten":"CÔNG TY TNHH KỸ THUẬT THƯƠNG MẠI TMK","tk":12},"0402025886":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH HOYA LENS VIET NAM - CHI NHANH QUANG NGAI; CONG TY TNHH LTD MATERIAL FAB; CONG TY TNHH NITTO JOKASO VIET NAM; HOYA LENS VIET NAM LTD - QUANG NGAI BRANCH","mst":"0402025886","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH GIẢI PHÁP CƠ KHÍ VÀ TỰ ĐỘNG HÓA ĐÀ NẴNG","tk":16},"0202150840":{"dt":"UNIVERSAL ALLOY CORPORATION VIETNAM COMPANY LIMITED","mst":"0202150840","owner":"Nguyễn Thị Minh Lý","st":"da","ten":"CÔNG TY TNHH FULL-SHARP AUTOMATIZED VN","tk":1,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0318361784":{"done":"2026-12-19","dt":"CONG TY TNHH DAIWA VIETNAM","gc":"","mst":"0318361784","owner":"Thái Đình Việt","st":"da","ten":"CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ VÀ SẢN XUẤT NINH SƠN","tk":5},"0100950365001":{"dt":"CONG TY TNHH DAIWA VIETNAM; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TNHH VIET NAM TOKAI","mst":"0100950365001","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY CỔ PHẦN CÔNG NGHIỆP & ĐẦU TƯ AN PHÁT - CHI NHÁNH TP. HỒ CHÍ MINH","tk":12},"0311934482":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0311934482","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHIỆP PHÚ ĐỊNH","tk":5},"0402234086":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIET NAM","mst":"0402234086","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI & DỊCH VỤ KỸ THUẬT LOCO","tk":11},"0109764941":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"0109764941","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY CỔ PHẦN TẬP ĐOÀN KENKO","tk":1},"0401517028":{"dt":"CONG TY TNHH SAN PHAM NGU KIM HAILIANG (VIET NAM); CONG TY TRACH NHIEM HUU HAN GIA CONG DONG HAI LUONG VIET NAM","mst":"0401517028","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH THIẾT BỊ LẠNH THIÊN SINH AN","tk":11},"0402094745":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIET NAM","mst":"0402094745","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY TNHH NĂNG LƯỢNG NHIỆT ĐIỆN LẠNH VÀ TƯ VẤN CÔNG NGHỆ TỰ ĐỘNG JAVELIN","tk":1},"0401545762":{"mst":"0401545762","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN QUANG TOÀN ĐÀ NẴNG","tk":38},"0401435706":{"dt":"CONG TY TNHH KANZAKI VIET NAM; CONG TY TNHH MORITO DA NANG","mst":"0401435706","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT VÀ TMDV PHƯỚC LƯU AN","tk":20},"0400540810":{"mst":"0400540810","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY CỔ PHẦN GIA NGUYỄN","tk":214},"0400413675":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0400413675","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY CỔ PHẦN SQ VIỆT NAM","tk":2},"0200109205002":{"mst":"0200109205002","owner":"Đồng Thị Trúc My","st":"chua","ten":"CHI  NHÁNH CÔNG TY CỔ PHẦN CÔNG NGHIỆP NHỰA CHIN HUEI","tk":129},"0200576224":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH MORITO DA NANG; CONG TY TNHH MTV YOKOHAMA TECHNICA DA NANG; CONG TY TNHH NIWA FOUNDRY VIET NAM; CTY TNHH NIWA FOUNDRY VIET NAM","mst":"0200576224","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ XÂY DỰNG AN SINH","tk":11},"0316459696":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"0316459696","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY CỔ PHẦN GIẢI PHÁP KỸ THUẬT TÍN PHÁT","tk":1},"0303059450":{"done":"2026-12-19","dt":"UNIVERSAL ALLOY CORPORATION VIETNAM COMPANY LIMITED","gc":"","mst":"0303059450","owner":"Vũ Lê Phương Trà","st":"da","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ KỸ THUẬT A.M.S","tk":2},"0400600989":{"acc":"Vô hiệu hóa","han":"06/03/2025","mst":"0400600989","owner":"Đặng Minh Trang","st":"khoa","ten":"CÔNG TY TNHH INSULPACK ĐÀ NẴNG","tk":78},"0402098595":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG","mst":"0402098595","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY TNHH TUẤN THÀNH TIẾN","tk":1},"0400573929":{"dt":"CONG TY TNHH CCI VIET NAM; CONG TY TNHH CCIPY VIET NAM; CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH DIEN TU SUMIDA QUANG NGAI; CONG TY TNHH LTD MATERIAL FAB; CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH TNHH TRUYEN THONG MICROLINK DA NANG; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; UNIVERSAL ALLOY CORPORATION VIETNAM COMPANY LIMITED","mst":"0400573929","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH HUY HÙNG HIỆP","tk":13},"0402277241":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TRACH NHIEM HUU HAN MABUCHI MOTOR DA NANG","mst":"0402277241","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ GIA PHÁT VNJ","tk":6},"0309728179":{"dt":"CONG TY TNHH HOSO VIET NAM","mst":"0309728179","owner":"Nguyễn Ly Ly","st":"da","ten":"CÔNG TY TNHH RIKEN MIỀN TRUNG","tk":11,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0313212429":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","han":"29/07/2026","mst":"0313212429","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY TNHH ĐẦU TƯ PHÁT TRIỂN A&B","tk":2},"0402152362":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH HOSO VIET NAM; CONG TY TNHH OISHI INDUSTRIES VIET NAM; CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY; CONG TY TNHH VIET NAM KANZAKI","mst":"0402152362","owner":"Đặng Minh Trang","st":"khoa","ten":"CÔNG TY TNHH SẢN XUẤT KINH DOANH XUẤT KHẨU THANH LỘC","tk":29},"0401903270":{"dt":"CONG TY TNHH MTV YURI ABC DA NANG","mst":"0401903270","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH THÁI TẤN HƯNG","tk":11},"0301417615":{"done":"2026-12-19","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","gc":"","mst":"0301417615","owner":"Lê Thị Huệ","st":"da","ten":"CTY TNHH THƯƠNG MẠI RỒNG TIẾN","tk":1},"0313759677":{"dt":"CONG TY TNHH SINARAN VIET NAM","mst":"0313759677","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY CỔ PHẦN QUẢNG CÁO THIẾT KẾ IN ẤN HỢP THÔNG","tk":5},"0317923617":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; UNIVERSAL ALLOY CORPORATION VIETNAM COMPANY LIMITED","mst":"0317923617","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY CỔ PHẦN THƯƠNG MẠI BAT","tk":4},"0318980791":{"dt":"CONG TY TNHH SINARAN VIET NAM","mst":"0318980791","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH THIẾT KẾ QUẢNG CÁO IN ẤN HỢP THÔNG","tk":3},"0402039624":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH FUJIKURA AUTOMOTIVE  VIET NAM; CONG TY TNHH KAMUI VIET NAM","mst":"0402039624","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH MTV ĐINH TUẤN","tk":5},"0300831132":{"done":"2026-12-19","gc":"","mst":"0300831132","owner":"Đồng Thị Trúc My","st":"da","ten":"CÔNG TY TNHH NHÀ MÁY BIA HEINEKEN VIỆT NAM","tk":142},"0305821762":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0305821762","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY CỔ PHẦN QUỐC TẾ THIỀN SINH THÁI","tk":2},"0401827118":{"dt":"DT FOODTECH CO.,LTD; DT FOODTECH CO.,LTD (MST:0402262037); DELIGHTEX PTE. LTD","mst":"0401827118","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH ANH EM CA CAO VIỆT NAM","tk":29},"0400625662":{"mst":"0400625662","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY CỔ PHẦN MAY MẶC XUẤT KHẨU VIỆT LIÊN","tk":19},"0401955247":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH SOUTH SEA LEATHERWARES VIET NAM","mst":"0401955247","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH GIẢI PHÁP CÔNG NGHỆ ĐỨC NGUYÊN","tk":3},"0401496466":{"done":"2026-12-19","dt":"CONG TY TNHH SINARAN VIET NAM","gc":"","mst":"0401496466","owner":"Nguyễn Hữu Có","st":"da","ten":"CÔNG TY TNHH DANATRE","tk":12},"0313183538":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"0313183538","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHỆ KAIZEN","tk":2},"0109855701":{"dt":"CONG TY TNHH RUBBER SOUL VIET NAM","mst":"0109855701","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH THIẾT BỊ, VẬT TƯ NGÀNH IN MHI","tk":1},"0402061725":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIET NAM; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TNHH UNIVERSAL ALLOY CORPPORATION VIET NAM","mst":"0402061725","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH VIANTECH","tk":27},"0401605362":{"done":"2026-12-19","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","gc":"","mst":"0401605362","owner":"Phạm Ánh Nguyệt","st":"da","ten":"CÔNG TY TNHH BÁCH HỢP ĐÀ NẴNG","tk":6},"0106713843":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"0106713843","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY TNHH CƠ ĐIỆN VÀ TỰ ĐỘNG HÓA ĐỨC LÂM","tk":3},"0314306704":{"done":"2026-12-19","dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH KAMUI VIET NAM; CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY","gc":"","mst":"0314306704","owner":"Nguyễn Hữu Có","st":"da","ten":"CÔNG TY TNHH TÂN ÍCH THẠNH","tk":12},"0301340497081":{"dt":"DAIWA VIETNAM CO., LTD","mst":"0301340497081","owner":"Lê Thị Huệ","st":"chua","ten":"CHI NHÁNH CÔNG TY TNHH SẢN XUẤT HÀNG TIÊU DÙNG BÌNH TIÊN - TIÊN PHONG","tk":1},"0401402450":{"mst":"0401402450","owner":"Lê Thị Huệ","st":"da","ten":"CÔNG TY TNHH KHAI LỘC ĐÀ NẴNG","tk":59,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"8011017962001":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"8011017962001","owner":"Đồng Thị Trúc My","st":"chua","ten":"LÊ XUÂN THÀNH","tk":1},"0400478168":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","gc":"","mst":"0400478168","owner":"Thái Văn Chiến","st":"da","ten":"CÔNG TY TNHH PHÚC ĐẠT","tk":3},"0402142780":{"done":"2026-12-19","dt":"CONG TY TNHH KAMUI VIET NAM; CONG TY TNHH KEY TRONIC VIET NAM","gc":"","mst":"0402142780","owner":"Đặng Minh Trang","st":"da","ten":"CÔNG TY TNHH XL & KD THÀNH ĐẠT","tk":1},"0400549066":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH KP AEROSPACE VIETNAM","mst":"0400549066","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY CỔ PHẦN DỊCH VỤ BẢO VỆ THẮNG LỢI ĐÀ NẴNG","tk":1},"0401777121":{"dt":"CONG TY TNHH MORITO DA NANG","mst":"0401777121","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH PNH ELECTRIC","tk":1},"0402073209":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH NAKAMOTO PACKS VIET NAM","mst":"0402073209","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHỆ AUTECH","tk":8},"0103542893":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"0103542893","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY CỔ PHẦN SÔNG BUNG","tk":1},"0303941119":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0303941119","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN SẢN XUẤT - THƯƠNG MẠI VÀ DỊCH VỤ HỢP KIM VI NA","tk":1},"0100100953":{"dt":"CONG TY TNHH KAMUI VIET NAM","mst":"0100100953","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY CỔ PHẦN TƯ VẤN XÂY DỰNG ĐIỆN 1","tk":1},"0401542627":{"dt":"CONG TY TNHH M.E.NIKKISO VIET NAM","mst":"0401542627","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH INOX GIA THỊNH","tk":1},"0402236781":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0402236781","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY TNHH NKA HOÀNG GIA","tk":5},"0401316057":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TNHH VIET NAM TOKAI","mst":"0401316057","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH THI PHÚC","tk":1},"0402196440":{"mst":"0402196440","owner":"Võ Ngọc Thu Hà","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI VÀ DỊCH VỤ LÂM NGHIỆP HẢI VÂN","tk":45},"0401898912":{"dt":"CONG TY TNHH HOSO VIET NAM; CONG TY TNHH KAMUI VIET NAM; CONG TY TNHH VIET NAM KANZAKI","mst":"0401898912","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ KỸ THUẬT NHẬT TRẦN","tk":6},"0102347402":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIET NAM","mst":"0102347402","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY TNHH KỸ THUẬT VÀ THƯƠNG MẠI U.P","tk":1},"0401875827":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH ADVANCE NONWOVEN VIET NAM","han":"25/10/2022","mst":"0401875827","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY TNHH TIN HỌC VIỄN THÔNG NGỌC LUÂN ĐÀ NẴNG","tk":1},"0400611726":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH FUJIKURA AUTOMOTIVE VIET NAM","han":"20/10/2019","mst":"0400611726","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY CỔ PHẦN KỸ THUẬT DỊCH VỤ VÀ THƯƠNG MẠI CƯỜNG VINH KHOA","tk":1},"0401457121":{"mst":"0401457121","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN PHAN GIA CƯỜNG","tk":125},"0402255713":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TRACH NHIEM HUU HAN MABUCHI MOTOR DA NANG","mst":"0402255713","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY CỔ PHẦN TẬP ĐOÀN VINATECH ĐÀ NẴNG","tk":3},"0402069509":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0402069509","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH MRO MINH KHANG","tk":9},"0402204074":{"done":"2026-12-19","dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG; CONG TY TNHH KP AEROSPACE VIETNAM; CONG TY TNHH TRUYEN THONG MICROLINK DA NANG","gc":"","mst":"0402204074","owner":"Nguyễn Ly Ly","st":"da","ten":"CÔNG TY TNHH PHƯƠNG ĐẠT TD","tk":9},"0402156656":{"mst":"0402156656","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH CƠ KHÍ CHÍNH XÁC VIỆT PHÁP ĐÀ NẴNG","tk":163},"0315727014":{"dt":"CONG TY TNHH NITTO JOKASO VIET NAM","mst":"0315727014","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY TNHH SEWON CHEMICAL VINA","tk":1},"0402231102":{"mst":"0402231102","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY TNHH V-INSPECT","tk":58},"0402242263":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM-MST:0401957780","mst":"0402242263","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ KỸ THUẬT VINATECHCARE","tk":4},"0401612264":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH MORITO DA NANG; CONG TY TNHH MTV YURI ABC DA NANG","gc":"","mst":"0401612264","owner":"Trần Thị Kỳ Duyên","st":"da","ten":"CÔNG TY TNHH TUẤN CƯỜNG DIGITAL TECHNOLOGY","tk":3},"0110367762":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"0110367762","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY CỔ PHẦN KINH DOANH VÀ CÔNG NGHỆ CT","tk":7},"0401907719":{"dt":"CONG TY TNHH HOSO VIET NAM","mst":"0401907719","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH KIẾN TRÚC NỘI THẤT GREEN HOUSE","tk":1},"0401868234":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH MOT THANH VIEN CONG NGHIEP GERMTON","mst":"0401868234","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH MÀNG PE CÔNG VÂN","tk":11},"0402238482":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY","han":"21/06/2026","mst":"0402238482","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY TNHH CÔNG NGHIỆP SUNNY","tk":1},"0107713444":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0107713444","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY CỔ PHẦN CHẾ TẠO VÀ DỊCH VỤ MÁY CÔNG NGHIỆP M-SEI","tk":1},"0318065915":{"dt":"CONG TY TNHH SINARAN VIET NAM","mst":"0318065915","owner":"Nguyễn Thị Thúy","st":"da","ten":"CÔNG TY TNHH DỊCH VỤ IN ẤN TPP","tk":9,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0301883373":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0301883373","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI - DỊCH VỤ TÀI PHÁT","tk":1},"0402201877":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH ADVANCE NONWOVEN VIET NAM","han":"02/08/2026","mst":"0402201877","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY CỔ PHẦN HÓA CHẤT XÂY DỰNG ANTECH","tk":1},"0315192506":{"dt":"CONG TY TNHH HOSO VIET NAM","mst":"0315192506","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH MÁY CHẾ BIẾN GỖ CHẤT LƯỢNG ĐỨC","tk":10},"0316482102":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0316482102","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY TNHH GIẢI PHÁP CÔNG NGHIỆP TÍN THÀNH","tk":3},"0402164583":{"dt":"CONG TY TNHH LTD MATERIAL FAB","mst":"0402164583","owner":"Thái Đình Việt","st":"da","ten":"CÔNG TY TNHH CƠ KHÍ VÀ TỰ ĐỘNG HÓA VIỄN MINH","tk":4,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0402169045":{"dt":"CONG TY TNHH MTV YOKOHAMA TECHNICA DA NANG","mst":"0402169045","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH XÂY LẮP - THƯƠNG MẠI VÀ DỊCH VỤ TƯỜNG THÀNH","tk":1},"0110998013":{"dt":"CONG TY TNHH SINARAN VIET NAM","mst":"0110998013","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH GỐM SỨ TOÀN THẮNG BÁT TRÀNG","tk":8},"0402262037":{"dt":"DELIGHTEX PTE. LTD; VN CACAO CO.,LTD; VN CACAO CO.,LTD (MST:0401827118)","mst":"0402262037","owner":"Đỗ Thị Trà My","st":"chua","ten":"CÔNG TY TNHH  MTV CÔNG NGHỆ THỰC PHẨM D&T","tk":29},"0313447477":{"done":"2026-12-19","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","gc":"","mst":"0313447477","owner":"Lê Thị Huệ","st":"da","ten":"CÔNG TY TNHH THIẾT BỊ CÔNG NGHIỆP QUYẾT THẮNG","tk":1},"0401437238":{"dt":"CONG TY TNHH SEOUL SEMICONDUCTOR VINA","mst":"0401437238","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY CỔ PHẦN CÔNG NGHỆ COTIMEX","tk":1},"0309984503":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0309984503","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY CỔ PHẦN CÔNG NGHỆ MÁY CHỦ MẠNG","tk":4},"0400406438":{"dt":"CONG TY TNHH KEY TRONIC VIET NAM","mst":"0400406438","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH TÂN NGUYÊN","tk":2},"0317254099":{"done":"2026-12-19","dt":"CONG TY TNHH T.T.T.I DA NANG","gc":"","mst":"0317254099","owner":"Phạm Ánh Nguyệt","st":"da","ten":"CÔNG TY TNHH CLEANROOM","tk":6},"0401838367":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0401838367","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH MTV XÂY DỰNG EES","tk":1},"0401559853":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"0401559853","owner":"Thái Đình Việt","st":"chua","ten":"DOANH NGHIỆP TƯ NHÂN KIỀU PHƯƠNG VI","tk":4},"0302061961002":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0302061961002","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CHI NHÁNH CÔNG TY TNHH GIẢI PHÁP KIỂM ĐỊNH VIỆT NAM","tk":1},"0401807305":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH VIET NAM TOKAI.","mst":"0401807305","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH MTV THỦY PHÚC THẮNG","tk":10},"0401908712":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG","mst":"0401908712","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH XÂY DỰNG MÔI TRƯỜNG THIÊN PHÚ","tk":1},"0311190064004":{"dt":"CONG TY TNHH APPLE FILM DA NANG","mst":"0311190064004","owner":"Nguyễn Thị Minh Lý","st":"da","ten":"CHI NHÁNH CÔNG TY TNHH MỘT THÀNH VIÊN DỊCH VỤ KỸ THUẬT XE NÂNG VIỆT TẠI ĐÀ NẴNG","tk":1,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0401449995":{"dt":"CONG TY TNHH HOSO VIET NAM","mst":"0401449995","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY CỔ PHẦN ĐẦU TƯ PHÁT TRIỂN MIỀN TRUNG","tk":2},"0300788409":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0300788409","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY TRÁCH NHIỆM HỮU HẠN 3M VIỆT NAM","tk":5},"0401996187":{"dt":"CONG TY TNHH SINARAN VIET NAM","mst":"0401996187","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY TNHH TÙNG BÁCH BẢO","tk":3},"0402358229":{"dt":"NULL","mst":"0402358229","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH TỪ ĐIỆN CHUANHUA","tk":1},"0315937244":{"dt":"BALLER HEADWEAR PTE. LTD","mst":"0315937244","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY CỔ PHẦN KỸ THUẬT VÀ XÂY DỰNG SEAREFICO","tk":1},"0402306069":{"dt":"CONG TY TNHH DIEN TU FOSTER (QUANG NGAI)","mst":"0402306069","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH TRỌNG PHÚ THÀNH","tk":8},"0500141369":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0500141369","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN TỔNG CÔNG TY SẢN XUẤT THIẾT BỊ VIETTEL","tk":2},"0401478636":{"dt":"CONG TY TNHH MTV YURI ABC DA NANG","mst":"0401478636","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN ĐẠI ĐẠI PHƯỚC","tk":11},"0401911151":{"dt":"NULL","mst":"0401911151","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH NHỰA MINORI","tk":3},"0401701764":{"dt":"CONG TY TNHH VIETNAM TOKAI.","mst":"0401701764","owner":"Thái Đình Việt","st":"chua","ten":"CÔNG TY TNHH BAO BÌ SONG THỊNH","tk":5},"0402255287":{"dt":"CONG TY TNHH AMERICA QUARTZ TECHNOLOGY","mst":"0402255287","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ HVAC DUY KHANG","tk":1},"0316129095":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH VIET NAM TOKAI","gc":"","mst":"0316129095","owner":"Trần Thị Kỳ Duyên","st":"da","ten":"CÔNG TY TNHH THƯƠNG MẠI - DỊCH VỤ - XUẤT NHẬP KHẨU SUMIKO GLOBAL","tk":3},"0313718631":{"dt":"CONG TY TNHH MTV YOKOHAMA TECHNICA DA NANG","mst":"0313718631","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI PLASTIC IDO","tk":2},"0301801035":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0301801035","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH KỸ THUẬT QUỐC HUY","tk":1},"0401828545":{"done":"2026-12-19","dt":"CONG TY TNHH ADVANCE NONWOVEN VIETNAM","gc":"","mst":"0401828545","owner":"Trịnh Thị Diệp","st":"da","ten":"CÔNG TY TNHH THIẾT BỊ Y TẾ DAMEDCO","tk":2},"0317792499":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0317792499","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH TMDV NAM NGUYỄN","tk":12},"0311277614":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0311277614","owner":"Trần Thị Kỳ Duyên","st":"chua","ten":"CÔNG TY TNHH SECO TOOLS VIỆT NAM","tk":3},"0304075952":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0304075952","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH ĐIỆN CƠ TÂN THÀNH","tk":1},"0314133385":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIET NAM","mst":"0314133385","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH THIẾT BI CÔNG NGHIỆP TÂM PHÁT","tk":1},"0400533115":{"dt":"NULL","mst":"0400533115","owner":"Nguyễn Ly Ly","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT KEO DÁN VẢI NHÁM BÁ LỘC","tk":9},"0402043807":{"dt":"CONG TY TNHH EIDAI VIET NAM","mst":"0402043807","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY CỔ PHẦN THIẾT KẾ VÀ XÂY DỰNG ADZ","tk":1},"0315389118":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0315389118","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY TNHH KỸ THUẬT CÔNG NGHỆ QS","tk":1},"0400422373008":{"mst":"0400422373008","owner":"Trịnh Thị Diệp","st":"chua","ten":"CHI NHÁNH CÔNG TY CỔ PHẦN VINAFOR ĐÀ NẴNG - XÍ NGHIỆP CHẾ BIẾN GỖ VINAFOR ĐÀ NẴNG","tk":92},"0310691501":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0310691501","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ TỰ ĐỘNG HÓA N VÀ H","tk":8},"0402134275":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0402134275","owner":"Lê Thị Huệ","st":"chua","ten":"CÔNG TY TNHH CƠ KHÍ NHẬT HOÀNG ANH M&E","tk":1},"0402081792":{"dt":"CONG TY TNHH ADVANCE NONWOVEN VIET NAM; CONG TY TNHH ADVANCE NONWOVEN VIETNAM; CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH MATSUDA SANGYO ( VIET NAM); CONG TY TNHH NAKAMOTO PACKS VIET NAM","mst":"0402081792","owner":"Vũ Lê Phương Trà","st":"chua","ten":"CÔNG TY TNHH NIPPON SOKKI VIỆT NAM","tk":2},"0402344554":{"dt":"CONG TY TNHH AMERICA QUARTZ TECHNOLOGY","mst":"0402344554","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHỆ JUHENG","tk":3},"0316571916":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","mst":"0316571916","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH SX TM XNK MINH NGUYÊN PLASTIC","tk":6},"0401667143":{"dt":"NULL","mst":"0401667143","owner":"Nguyễn Thị Minh Lý","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI CƠ KHÍ BÁCH KHOA","tk":1},"0401625471":{"dt":"NULL","mst":"0401625471","owner":"Đồng Thị Trúc My","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN KỸ THUẬT CÔNG NGHIỆP SOOSAN","tk":1},"0312291361":{"done":"2026-12-19","dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","gc":"","mst":"0312291361","owner":"Đỗ Thị Trà My","st":"da","ten":"CÔNG TY TNHH HALCYON TECHNOLOGY VIỆT NAM","tk":23},"0312189833":{"dt":"CONG TY TRACH NHIEM HUU HAN MABUCHI MOTOR DA NANG","mst":"0312189833","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH THIẾT BỊ SÓNG SIÊU ÂM HEWEIDA VIỆT NAM","tk":1},"0401377162":{"mst":"0401377162","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH T.T.T.I ĐÀ NẴNG","tk":287},"0300569478":{"dt":"CONG TY  TNHH VIET NAM TOKAI; CONG TY TNHH APPLE FILM DA NANG; CONG TY TNHH NIWA FOUNDRY VIET NAM","mst":"0300569478","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH FUJI ELECTRIC E&C (VIỆT NAM)","tk":2},"0313949808":{"dt":"CTY TNHH DAIWA VIET  NAM","mst":"0313949808","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH CƠ KHÍ CHÍNH XÁC VIỆT NGUYỄN","tk":11},"0401853654":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0401853654","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY CỔ PHẦN ĐẠI DƯƠNG CONTAINER","tk":2},"0400636872":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH NIWA FOUNDRY VIET NAM","han":"05/11/2024","mst":"0400636872","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY TNHH NGHIÊN CỨU THỊ TRƯỜNG VÀ TƯ VẤN QUẢN LÝ S.I.G.M.A","tk":2},"0106861908":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0106861908","owner":"Trịnh Thị Diệp","st":"da","ten":"CÔNG TY TNHH SWP VIỆT NAM","tk":2,"gc":"Mới làm sạch từ 19/12","done":"2026-12-20"},"0402344642":{"dt":"NULL","mst":"0402344642","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH F&P FOOD","tk":1},"0313552369":{"dt":"CHANTIERS PIRIOU; CONG TY TNHH LTD MATERIAL FAB","mst":"0313552369","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHIỆP THÀNH AN","tk":6},"0400438207":{"dt":"CONG TY TNHH DAIWA VIET NAM; CONG TY TRACH NHIEM HUU DAIWA VIET NAM; CONG TY TRACH NHIEM HUU HAN DAIWA VIET NAM; CONG TY TRACH NHIEM HUU HAN DAIWA VIETNAM; CONG TY TRACH NHIEM HUY HAN DAIWA VIET NAM; CTY TNHH DAIWA VIET NAM","mst":"0400438207","owner":"Đỗ Thị Trà My","st":"chua","ten":"DOANH NGHIỆP TƯ NHÂN SẢN XUẤT THƯƠNG MẠI VÀ DỊCH VỤ TÂN THÀNH ĐỨC","tk":21},"0101957042":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH T.T.T.I DA NANG; DANANG TELALA COMPANY LIMITED; UNIVERSAL ALLOY CORPORATION VIETNAM COMPANY LIMITED","gc":"","mst":"0101957042","owner":"Vũ Thị Hạnh Dung","st":"da","ten":"CÔNG TY TNHH NIHON DENKEI VIỆT NAM","tk":1},"0302259633":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM ( MST : 0401957780 )","mst":"0302259633","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI DỊCH VỤ TÂN THIÊN","tk":2},"0401894788":{"dt":"NULL","mst":"0401894788","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH QUỐC TẾ SWAN","tk":2},"0400494522":{"done":"2026-12-19","dt":"CTY TNHH SINARAN VIET NAM","gc":"","mst":"0400494522","owner":"Vũ Lê Phương Trà","st":"da","ten":"CÔNG TY TNHH HOÀNG TÍN","tk":2},"0315023314":{"dt":"CONG TY TNHH DAIWA VIET NAM","mst":"0315023314","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY TNHH DAO CẮT BAO BÌ ĐÔNG PHƯƠNG","tk":3},"0400461301":{"done":"2026-12-19","dt":"CONG TY TNHH TOKYO KEIKI PRECISION TECHNOLOGY","gc":"","mst":"0400461301","owner":"Vũ Thị Hạnh Dung","st":"da","ten":"CÔNG TY CỔ PHẦN KỸ THUẬT XÂY DỰNG DINCO","tk":1},"0402071177":{"dt":"CONG TY TNHH MALPENSA PLANT VIET NAM","mst":"0402071177","owner":"Nguyễn Thị Thúy","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI NƯỚC HƯNG LONG","tk":8},"0402047791":{"dt":"CONG TY TNHH KR AUTO PARTS VIET NAM","mst":"0402047791","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH CƠ ĐIỆN THƯƠNG MẠI DỊCH VỤ ĐẠI LỘC PHÁT","tk":1},"0402203176":{"acc":"Vô hiệu hóa","dt":"CONG TY TNHH CCIPY VIETNAM; CONG TY TNHH FUJIKURA AUTOMOTIVE VIET NAM","han":"08/08/2026","mst":"0402203176","owner":"Võ Ngọc Thu Hà","st":"khoa","ten":"CÔNG TY TNHH THÁI DƯƠNG PHÚ","tk":1},"0312260042":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0312260042","owner":"Thái Văn Chiến","st":"chua","ten":"CÔNG TY CỔ PHẦN AIR FILTECH","tk":4},"0401466327":{"dt":"NULL","mst":"0401466327","owner":"Trịnh Thị Diệp","st":"chua","ten":"CÔNG TY TNHH CÔNG NGHIỆP THỰC PHẨM LIWAYWAY ĐÀ NẴNG","tk":2},"0401933116":{"dt":"CONG TY  TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH DAIWA VIET NAM; CONG TY TNHH MORITO DA NANG","mst":"0401933116","owner":"Nguyễn Thị Kim Loan","st":"chua","ten":"CÔNG TY TNHH MTV DỊCH VỤ KỸ THUẬT NĂNG LƯỢNG SGS","tk":1},"0314000829":{"done":"2026-12-19","dt":"CONG TY TNHH MABUCHI MOTOR DA NANG","gc":"","han":"24/09/2025","mst":"0314000829","owner":"Võ Ngọc Thu Hà","st":"da","ten":"CÔNG TY TNHH SPECIALTY TECH VIỆT NAM","tk":1},"0202055273":{"dt":"CONG TY TNHH DIEN TU FOXLINK DA NANG","mst":"0202055273","owner":"Nguyễn Hữu Có","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI CƠ KHÍ HỒNG PHÚC","tk":12},"0401809599":{"mst":"0401809599","owner":"Vũ Thị Hạnh Dung","st":"chua","ten":"CÔNG TY TNHH MTV HỆ THỐNG & CÁP ĐIỆN BUMHAN","tk":67},"0402203867":{"mst":"0402203867","owner":"Võ Ngọc Thu Hà","st":"chua","ten":"CÔNG TY TNHH NHỰA BẢO TOÀN PHÁT","tk":50},"0401619799":{"dt":"CONG TY TNHH MABUCHI MOTOR DA NANG; CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0401619799","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH  DV & KT AN PHƯỚC TIẾN","tk":2},"0401686548":{"dt":"CONG TY TNHH DA NANG TELALA","mst":"0401686548","owner":"Võ Thị Thu Hồng","st":"chua","ten":"CÔNG TY TNHH MỘT THÀNH VIÊN CƯỜNG THÔNG GIÓ","tk":2},"0402237584":{"dt":"CONG TY TNHH LTD MATERIAL FAB","mst":"0402237584","owner":"Đặng Minh Trang","st":"chua","ten":"CÔNG TY TNHH HUY HOÀNG TECHNOLOGY","tk":1},"0402134839":{"dt":"CONG TY TNHH UNIVERSAL ALLOY CORPORATION VIETNAM","mst":"0402134839","owner":"Phạm Ánh Nguyệt","st":"chua","ten":"CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ TỔNG HỢP THANH QUANG","tk":6}},"notes":{"0200109205002":{"at":"2026-12-18T00:00:00Z","text":"Chuyển đổi DN, đóng MST"},"0401377162":{"at":"2026-12-18T00:00:00Z","text":"Ngừng hoạt động"},"0401894788":{"at":"2026-12-18T00:00:00Z","text":"Không hoạt động"}},"days":{"2026-12-19":{"at":"2026-12-19T00:15:00Z","bo":{"Lê Thị Huệ":[14,11],"Nguyễn Hữu Có":[13,10],"Nguyễn Ly Ly":[12,10],"Nguyễn Thị Kim Loan":[11,11],"Nguyễn Thị Minh Lý":[12,11],"Nguyễn Thị Thúy":[13,12],"Phạm Ánh Nguyệt":[15,11],"Thái Văn Chiến":[14,12],"Thái Đình Việt":[12,10],"Trần Thị Kỳ Duyên":[11,8],"Trịnh Thị Diệp":[11,10],"Võ Ngọc Thu Hà":[13,12],"Võ Thị Thu Hồng":[10,10],"Vũ Lê Phương Trà":[12,9],"Vũ Thị Hạnh Dung":[13,10],"Đặng Minh Trang":[13,12],"Đồng Thị Trúc My":[14,13],"Đỗ Thị Trà My":[11,8]},"chua":177,"da":654,"khoa":13,"khong":2,"rem":190,"tkDa":108492,"tkTotal":111491,"total":846},"2026-12-18":{"at":"2026-12-18T07:00:00Z","bo":{"Lê Thị Huệ":[14,14],"Nguyễn Hữu Có":[13,13],"Nguyễn Ly Ly":[12,12],"Nguyễn Thị Kim Loan":[11,11],"Nguyễn Thị Minh Lý":[12,12],"Nguyễn Thị Thúy":[13,13],"Phạm Ánh Nguyệt":[15,15],"Thái Văn Chiến":[14,14],"Thái Đình Việt":[12,12],"Trần Thị Kỳ Duyên":[11,11],"Trịnh Thị Diệp":[11,11],"Võ Ngọc Thu Hà":[13,13],"Võ Thị Thu Hồng":[10,10],"Vũ Lê Phương Trà":[12,12],"Vũ Thị Hạnh Dung":[13,13],"Đặng Minh Trang":[13,13],"Đồng Thị Trúc My":[14,14],"Đỗ Thị Trà My":[11,11]},"chua":210,"khoa":14,"note":"Dữ liệu khởi tạo từ sheet 18.12 (chỉ gồm DN chưa làm sạch)","rem":224,"tkTotal":3094},"2026-12-20":{"total":846,"da":665,"chua":166,"khoa":13,"khong":2,"rem":179,"tkTotal":111491,"tkDa":108624,"bo":{"Lê Thị Huệ":[14,10],"Thái Văn Chiến":[14,11],"Phạm Ánh Nguyệt":[15,11],"Nguyễn Thị Kim Loan":[11,11],"Trịnh Thị Diệp":[11,8],"Đặng Minh Trang":[13,11],"Thái Đình Việt":[12,9],"Nguyễn Thị Thúy":[13,11],"Vũ Lê Phương Trà":[12,9],"Đồng Thị Trúc My":[14,13],"Trần Thị Kỳ Duyên":[11,7],"Nguyễn Ly Ly":[12,9],"Võ Thị Thu Hồng":[10,10],"Nguyễn Thị Minh Lý":[12,9],"Nguyễn Hữu Có":[13,10],"Võ Ngọc Thu Hà":[13,12],"Đỗ Thị Trà My":[11,8],"Vũ Thị Hạnh Dung":[13,10]},"at":"2026-12-20T02:21:54.912Z"}},"meta":{"config":{"deadline":"2026-12-31","officers":["Lê Thị Huệ","Nguyễn Hữu Có","Nguyễn Ly Ly","Nguyễn Thị Kim Loan","Nguyễn Thị Minh Lý","Nguyễn Thị Thúy","Phạm Ánh Nguyệt","Thái Văn Chiến","Thái Đình Việt","Trần Thị Kỳ Duyên","Trịnh Thị Diệp","Võ Ngọc Thu Hà","Võ Thị Thu Hồng","Vũ Lê Phương Trà","Vũ Thị Hạnh Dung","Đặng Minh Trang","Đồng Thị Trúc My","Đỗ Thị Trà My"]}}};</script>
+</head><body>
+<div class="wrap">
+<header><div class="head">
+  <div class="brand"><img src="data:image/png;base64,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" alt="Biểu trưng Hải quan Việt Nam" width="54" height="54"><div style="min-width:0"><div class="unit">Hải quan Khu công nghiệp Đà Nẵng</div><h1>Theo dõi làm sạch dữ liệu doanh nghiệp</h1><div class="sub" id="sub">Đang tải dữ liệu…</div></div></div>
+  <div class="head-r"><span class="chip" id="dateChip" hidden></span><span class="chip warn" id="dirtyChip" hidden>Có thay đổi chưa xuất</span><button class="btn" id="btnExport" data-act="export" hidden>Xuất du-lieu.js</button><button class="btn" id="btnShare" data-act="export-share">Xuất file gửi mọi người</button><button class="btn" id="btnPub" data-act="export-pub">Xuất bản công khai</button><button class="btn primary" id="btnImport" data-act="import" hidden>Cập nhật dữ liệu ngày mới</button></div>
+</div>
+</header>
+<nav id="tabs" class="tabs" aria-label="Các mục"><div class="tabs-in">
+  <a href="#tong-quan" data-tab="tong-quan">Tổng quan</a>
+  <a href="#cong-chuc" data-tab="cong-chuc">Theo công chức</a>
+  <a href="#danh-sach" data-tab="danh-sach">Danh sách DN</a>
+  <a href="#lich-su" data-tab="lich-su">Lịch sử theo ngày</a>
+</div></nav>
+<main id="main"></main>
+<footer>Hải quan Khu công nghiệp Đà Nẵng · Theo dõi làm sạch dữ liệu doanh nghiệp</footer>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>new Intl.NumberFormat('vi-VN').format(Math.round(n));
+const pc=(a,b)=>b?(Math.round(a/b*1000)/10).toFixed(1).replace('.',','):'0';
+const fD=i=>i?i.split('-').reverse().join('/'):'';
+const fS=i=>i.slice(8)+'/'+i.slice(5,7);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const diff=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+const addD=(i,n)=>new Date(Date.parse(i+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NONE='Chưa phân công';
+const ST={da:['Đã làm sạch','p-da'],chua:['Chưa làm sạch','p-chua'],khoa:['Đang bị khóa','p-khoa']};
+
+const S={dn:new Map(),notes:new Map(),days:[],cfg:{deadline:'2026-12-31',officers:[]},ready:{dn:0,days:0,notes:0,cfg:0},
+  canEdit:false,canWrite:true,noDb:false,slow:false,err:'',tab:'tong-quan',
+  f:{owner:'*',st:'con',q:'',page:0},sel:new Set(),imp:null,xfer:null};
+let db=null,pending=false;
+
+/* ---------- derived data ---------- */
+const loaded=()=>S.ready.dn&&S.ready.days&&S.ready.cfg;
+const latest=()=>S.days[S.days.length-1];
+function officers(){const s=new Set(S.cfg.officers||[]);S.dn.forEach(d=>{if(d.owner)s.add(d.owner)});return [...s].sort((a,b)=>a.localeCompare(b,'vi'))}
+function perOfficer(){
+  const lat=latest(),per={};
+  const mk=()=>({giao:0,xong:0,chua:0,khoa:0,hn:0});
+  officers().forEach(o=>per[o]=mk());
+  S.dn.forEach(d=>{const o=d.owner||'';const p=per[o]||(per[o]=mk());p.giao++;
+    if(d.st==='da'){p.xong++;if(lat&&d.done===lat.id)p.hn++}else if(d.st==='khoa'){p.khoa++}else p.chua++});
+  return per;
+}
+function remaining(){let n=0;S.dn.forEach(d=>{if(d.st!=='da')n++});return n}
+
+/* ---------- render ---------- */
+function sched(){
+  const a=document.activeElement;
+  if(a&&a.dataset&&a.dataset.note!==undefined){pending=true;return}
+  pending=false;render();
+}
+function render(){
+  updateChrome();
+  document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===S.tab?'page':'false'));
+  $('#btnImport').hidden=!(S.canEdit&&db);
+  const lat=latest();
+  $('#dateChip').hidden=!lat;
+  if(lat)$('#dateChip').textContent='Dữ liệu ngày '+fD(lat.id);
+  $('#sub').textContent=lat?('Đối chiếu danh sách DN trên địa bàn quản lý · cập nhật '+(lat.at?new Date(lat.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ':'')+fD(lat.id)):'Tiến độ làm sạch dữ liệu người sử dụng trên địa bàn quản lý';
+  const m=$('#main');
+  if(S.noDb){m.innerHTML='<div class="panel empty"><b>Không tìm thấy file dữ liệu</b>Hãy đặt file du-lieu.js cùng thư mục với trang này rồi tải lại trang.</div>';return}
+  if(!loaded()){m.innerHTML='<div class="panel empty"><span class="spin"></span><b>Đang tải dữ liệu…</b>'+(S.slow?'Chưa kết nối được máy chủ. Kiểm tra mạng, trang sẽ tự cập nhật khi kết nối lại.':'Vui lòng chờ trong giây lát.')+'</div>';return}
+  if(!S.days.length&&!S.dn.size){m.innerHTML='<div class="panel empty"><b>Chưa có dữ liệu</b>'+(S.canEdit?'Bấm “Cập nhật dữ liệu ngày mới” và chọn file Excel do bộ phận thống kê gửi để bắt đầu.':'Người quản trị chưa nạp dữ liệu.')+'</div>';return}
+  m.innerHTML={ 'tong-quan':vOverview,'cong-chuc':vOfficers,'danh-sach':vList,'lich-su':vHistory }[S.tab]();
+  if(S._enter){S._enter=false;m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');countUp();clearTimeout(S._et);S._et=setTimeout(()=>m.classList.remove('enter'),1600)}
+}
+
+const ICON={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+ mut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></svg>'};
+const PAL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'];
+function avc(name){let h=0;for(const ch of name)h=(h*31+ch.codePointAt(0))>>>0;return PAL[h%PAL.length]}
+function av(name){if(!name)return '<span class="av" style="background:var(--muted)">?</span>';const p=name.trim().split(/\s+/);const ini=(p.length>1?p[p.length-2][0]+p[p.length-1][0]:p[0][0]).toUpperCase();return `<span class="av" style="background:${avc(name)}">${esc(ini)}</span>`}
+function ring(parts,total,center,sub){
+  const R=70,C=2*Math.PI*R;let off=0,seg='';
+  parts.forEach(([v,col])=>{const l=total?v/total*C:0;seg+=`<circle cx="84" cy="84" r="${R}" fill="none" stroke="${col}" stroke-width="20" stroke-dasharray="${Math.max(l-3,0)} ${C-Math.max(l-3,0)}" stroke-dashoffset="${-off}" stroke-linecap="round"/>`;off+=l});
+  return `<div class="ring" role="img" aria-label="${esc(center)} ${esc(sub)}"><svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="${R}" fill="none" stroke="var(--line)" stroke-width="20"/>${seg}</svg><div class="mid"><b>${center}</b><span>${sub}</span></div></div>`;
+}
+function cdParts(){
+  let ms=Date.parse(S.cfg.deadline+'T23:59:59+07:00')-Date.now();if(!(ms>0))ms=0;
+  return [Math.floor(ms/864e5),Math.floor(ms%864e5/36e5),Math.floor(ms%36e5/6e4)];
+}
+function clockHTML(){
+  const [d,h,m]=cdParts(),box=(id,v,l)=>`<div class="cb"><b id="${id}">${pad(v)}</b><span>${l}</span></div>`;
+  return `<div class="clock" role="timer" aria-label="Thời gian còn lại đến hạn">${box('cdD',d,'Ngày')}<i class="sep">:</i>${box('cdH',h,'Giờ')}<i class="sep">:</i>${box('cdM',m,'Phút')}</div>`;
+}
+function tickClock(){const p=cdParts();[['cdD',0],['cdH',1],['cdM',2]].forEach(([id,i])=>{const e=document.getElementById(id);if(e&&e.textContent!==pad(p[i]))e.textContent=pad(p[i])})}
+function countUp(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('#main .kpi .n, #main .ring .mid b, #main .fact b').forEach(el=>{
+    const t=el.textContent.trim();if(!/^[\d.,]+%?$/.test(t))return;
+    const pct=t.endsWith('%'),core=t.replace('%',''),dec=core.includes(',')?core.split(',')[1].length:0;
+    const val=dec?parseFloat(core.replace(',','.')):parseInt(core.replace(/\./g,''),10);
+    if(!isFinite(val))return;
+    const fmt=v=>(dec?v.toFixed(dec).replace('.',','):nf(v))+(pct?'%':''),t0=performance.now();
+    const step=now=>{const k=Math.min(1,(now-t0)/850),e=1-Math.pow(1-k,3);if(k<1){el.textContent=fmt(val*e);requestAnimationFrame(step)}else el.textContent=t};
+    el.textContent=fmt(0);requestAnimationFrame(step);
+  });
+}
+function vOverview(){
+  const lat=latest(),per=perOfficer(),rem=remaining();
+  const total=lat.total,da=lat.da;
+  const dl=S.cfg.deadline,td=today(),left=diff(td,dl),need=left>0?rem/left:rem;
+  let speed=null,eta='';
+  const withRem=S.days.filter(d=>typeof d.rem==='number');
+  if(withRem.length>=2){const a=withRem[0],b=withRem[withRem.length-1],dd=diff(a.id,b.id);if(dd>0)speed=(a.rem-b.rem)/dd}
+  if(rem===0)eta='Đã hoàn thành 100%';
+  else if(speed&&speed>0){const e=addD(lat.id,Math.ceil(rem/speed));eta='Dự kiến xong '+fD(e)+(e>dl?' (quá hạn)':'')}
+  else eta='Chưa đủ dữ liệu để ước tính';
+  const unas=per['']?per[''].giao-per[''].xong:0;
+  const list=Object.entries(per).filter(([o])=>o).map(([o,p])=>({o,chua:p.chua,khoa:p.khoa,con:p.chua+p.khoa})).sort((a,b)=>b.con-a.con||a.o.localeCompare(b.o,'vi'));
+  const mx=Math.max(...list.map(x=>x.con),1);
+  const hasTot=typeof total==='number';
+  return `
+  <div class="grid g-hero">
+    <section class="panel">
+      <h2>Tiến độ toàn đơn vị<small>tính theo số DN</small></h2>
+      ${hasTot?`<div class="ringbox">${ring([[da,'var(--done)'],[lat.chua,'var(--gold)'],[lat.khoa,'var(--bad)']],total,pc(da,total)+'%','đã làm sạch')}
+      <div class="legend"><div><i style="background:var(--done)"></i>Đã làm sạch<b>${nf(da)}</b></div><div><i style="background:var(--gold)"></i>Chưa làm sạch<b>${nf(lat.chua)}</b></div><div><i style="background:var(--bad)"></i>Đang bị khóa<b>${nf(lat.khoa)}</b></div><div><i style="background:var(--line)"></i>Không có trong DS ĐKSD<b>${nf(lat.khong||0)}</b></div></div></div>
+      <div class="facts"><div class="fact"><b>${nf(rem)}</b><span class="lbl">DN còn phải thực hiện / ${nf(total)} DN</span></div><div class="fact"><b>${pc(lat.tkDa||0,lat.tkTotal||0)}%</b><span class="lbl">tờ khai thuộc DN đã làm sạch (${nf(lat.tkDa||0)} / ${nf(lat.tkTotal||0)})</span></div></div>`
+      :`<div class="big">${nf(rem)}</div><div class="lbl">DN còn phải làm sạch (chưa có tổng số DN của đơn vị)</div>`}
+    </section>
+    <section class="panel dead">
+      <h2>Hạn hoàn thành ${fD(dl)}</h2>
+      ${clockHTML()}<div class="lbl" style="margin-top:10px;position:relative;z-index:1">tính đến hết 23:59 ngày ${fD(dl)}</div>
+      <div class="facts">
+        <div class="fact"><b class="hl">${left>0?need.toFixed(1).replace('.',','):nf(rem)}</b><span class="lbl">${left>0?'DN/ngày cần làm sạch để kịp hạn':'DN còn tồn quá hạn'}</span></div>
+        <div class="fact"><b>${speed&&speed>0?speed.toFixed(1).replace('.',','):'–'}</b><span class="lbl">DN/ngày bình quân thực tế</span></div>
+      </div>
+      <div class="etabox">${esc(eta)}</div>
+    </section>
+  </div>
+  ${hasTot?`<div class="grid g-kpi">
+    <div class="kpi k-ok"><span class="ic">${ICON.ok}</span><span class="lbl">Đã làm sạch</span><span class="n">${nf(lat.da)}</span><span class="s">${pc(lat.da,total)}% DN</span></div>
+    <div class="kpi k-warn link" data-act="goto-list" data-st="chua"><span class="ic">${ICON.warn}</span><span class="lbl">Chưa làm sạch</span><span class="n">${nf(lat.chua)}</span><span class="s">${pc(lat.chua,total)}% DN · bấm để xem</span></div>
+    <div class="kpi k-bad link" data-act="goto-list" data-st="khoa"><span class="ic">${ICON.bad}</span><span class="lbl">Chưa làm sạch, đang bị khóa</span><span class="n">${nf(lat.khoa)}</span><span class="s">${pc(lat.khoa,total)}% DN · bấm để xem</span></div>
+    <div class="kpi k-mut"><span class="ic">${ICON.mut}</span><span class="lbl">Không có trong DS ĐKSD</span><span class="n">${nf(lat.khong||0)}</span><span class="s">không tính vào chỉ tiêu</span></div>
+  </div>`:''}
+  <section class="panel"><h2>Doanh nghiệp làm sạch theo ngày<small>số DN còn tồn, số DN mới làm sạch mỗi ngày và lộ trình đến hạn</small></h2>${trend()}</section>
+  <section class="panel"><h2>Số DN còn phải thực hiện của từng công chức<small>vàng: chưa làm · đỏ: đang bị khóa</small></h2>
+    <div class="hbars">${list.map(x=>`<div class="hb"><span class="nm" title="${esc(x.o)}">${esc(x.o)}</span><span class="tr" title="${x.chua} chưa làm, ${x.khoa} bị khóa"><i class="seg-warn" style="width:${x.chua/mx*100}%"></i><i class="seg-bad" style="width:${x.khoa/mx*100}%"></i></span><b>${x.con}</b></div>`).join('')}</div>
+  </section>`;
+}
+
+function trend(){
+  const pts=S.days.filter(d=>typeof d.rem==='number').map(d=>({d:d.id,y:d.rem}));
+  if(!pts.length)return '<div class="empty">Chưa có dữ liệu theo ngày.</div>';
+  const cl={};S.dn.forEach(d=>{if(d.st==='da'&&d.done)cl[d.done]=(cl[d.done]||0)+1});
+  const bars=pts.slice(1).map(p=>({d:p.d,v:cl[p.d]||0})).filter(b=>b.v>0);
+  const dl=S.cfg.deadline,x0=pts[0].d,x1=dl>pts[pts.length-1].d?dl:pts[pts.length-1].d,span=Math.max(1,diff(x0,x1));
+  const W=Math.max(300,Math.min(1100,(($('#main')||{}).clientWidth||640)-42)),H=(window.innerWidth<=640?240:290),L=44,R=26,T=26,B=36,mx=Math.max(...pts.map(p=>p.y),1);
+  const step=mx>200?50:mx>60?20:10,ymax=Math.ceil(mx*1.1/step)*step,ph=H-T-B;
+  const X=d=>L+22+diff(x0,d)/span*(W-L-R-22),Y=v=>T+(1-v/ymax)*ph;
+  const bmax=Math.max(...bars.map(b=>b.v),1),bw=Math.max(18,Math.min(40,(W-L-R)/span*0.7));
+  let g='';
+  [0,ymax/2,ymax].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="${v?'3 5':'0'}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`});
+  const acc=[];[pts[pts.length-1].d,x0,dl].forEach(d=>{const x=Math.min(Math.max(X(d),L+12),W-R-12);if(acc.every(a=>Math.abs(a.x-x)>=46)&&!acc.some(a=>a.d===d))acc.push({d,x})});
+  acc.forEach(a=>{g+=`<text x="${a.x}" y="${H-12}" text-anchor="middle">${fS(a.d)}</text>`});
+  bars.forEach(b=>{const h=Math.max(6,b.v/bmax*ph*0.42),x=X(b.d)-bw/2,y=Y(0)-h;
+    g+=`<rect class="br" x="${x}" y="${y}" width="${bw}" height="${h}" rx="7" fill="url(#bg)"/><g class="pt"><rect x="${x+bw/2-22}" y="${y-24}" width="44" height="19" rx="9.5" fill="var(--gold)"/><text x="${x+bw/2}" y="${y-10.5}" text-anchor="middle" style="fill:#3a2a00;font-weight:700">+${b.v}</text></g>`});
+  g+=`<line x1="${X(x0)}" y1="${Y(pts[0].y)}" x2="${X(dl)}" y2="${Y(0)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 6" opacity=".75"/>`;
+  g+=`<text x="${X(dl)}" y="${Y(0)-10}" text-anchor="end" style="fill:var(--red);font-weight:700">Hạn ${fS(dl)}</text>`;
+  g+=`<polygon class="ar" fill="url(#ag)" points="${X(pts[0].d)},${Y(0)} ${pts.map(p=>X(p.d)+','+Y(p.y)).join(' ')} ${X(pts[pts.length-1].d)},${Y(0)}"/>`;
+  g+=`<polyline class="ln" pathLength="1" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)" points="${pts.map(p=>X(p.d)+','+Y(p.y)).join(' ')}"/>`;
+  pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${X(p.d)}" cy="${Y(p.y)}" r="${last?8:6}" fill="${last?'var(--accent)':'var(--surface)'}" stroke="var(--accent)" stroke-width="3.5"/>`;
+    if(last||pts.length<=10)g+=`<text class="v" x="${X(p.d)}" y="${Y(p.y)-14}" text-anchor="middle" style="font-size:13px">${nf(p.y)}</text>`});
+  return `<div class="lg"><span><i style="background:var(--accent)"></i>DN còn phải làm sạch</span><span><i style="background:var(--gold)"></i>DN làm sạch mới trong ngày</span><span><i style="background:var(--red)"></i>Lộ trình về 0 đến hạn</span></div>
+  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Biểu đồ DN làm sạch và DN còn tồn theo ngày"><defs>
+  <linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.03"/></linearGradient>
+  <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:#ffd24a"/><stop offset="1" style="stop-color:#f08a0c"/></linearGradient>
+  <filter id="gl" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f4bb3" flood-opacity=".35"/></filter></defs>${g}</svg>`;
+}
+
+function vOfficers(){
+  const per=perOfficer(),lat=latest();
+  const rows=Object.entries(per).map(([o,p])=>({o,...p,con:p.chua+p.khoa})).filter(r=>r.o||r.giao)
+    .sort((a,b)=>(b.con-a.con)||a.o.localeCompare(b.o,'vi'));
+  const T=rows.reduce((a,r)=>({giao:a.giao+r.giao,xong:a.xong+r.xong,con:a.con+r.con,khoa:a.khoa+r.khoa,hn:a.hn+r.hn}),{giao:0,xong:0,con:0,khoa:0,hn:0});
+  const max=Math.max(...rows.map(r=>r.giao),1);
+  return `<section class="panel"><h2>Số DN còn phải thực hiện theo từng công chức<small>DN bị khóa tính vào số còn lại</small></h2>
+  <div class="toolbar" style="margin-bottom:12px">${S.canEdit?`<input type="text" id="newOff" placeholder="Tên công chức mới" aria-label="Tên công chức mới"><button class="btn sm" data-act="add-off">Thêm công chức</button>`:''}</div>
+  <div class="tbl-wrap rtw"><table class="rt r4"><thead><tr><th>Công chức</th><th class="num">Được giao</th><th class="num">Đã xong</th><th class="num">Còn lại</th><th class="num">Trong đó bị khóa</th><th style="min-width:170px">Tiến độ</th><th class="num">Xong ngày ${lat?fS(lat.id):''}</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td class="full"><span class="pn">${av(r.o)}<span class="who">${r.o?esc(r.o):'<span class="muted">'+NONE+'</span>'}</span></span></td><td class="num" data-l="Được giao">${nf(r.giao)}</td><td class="num" data-l="Đã xong">${nf(r.xong)}</td>
+   <td class="num" data-l="Còn lại"><b>${nf(r.con)}</b></td><td class="num" data-l="Bị khóa">${r.khoa?`<span class="pill p-khoa">${r.khoa}</span>`:'<span class="muted">0</span>'}</td>
+   <td class="full" data-l="Tiến độ"><div class="mini" title="${pc(r.xong,r.giao)}% hoàn thành" style="width:${Math.max(30,r.giao/max*100)}%"><i class="seg-ok" style="width:${r.giao?r.xong/r.giao*100:0}%"></i><i class="seg-warn" style="width:${r.giao?r.chua/r.giao*100:0}%"></i><i class="seg-bad" style="width:${r.giao?r.khoa/r.giao*100:0}%"></i></div><span class="small muted">${pc(r.xong,r.giao)}%</span></td>
+   <td class="num s2" data-l="Xong trong ngày">${r.hn?`<b class="delta-dn">+${r.hn}</b>`:'<span class="muted">0</span>'}</td>
+   <td class="s2 act" style="white-space:nowrap"><button class="btn sm" data-act="goto-list" data-owner="${esc(r.o)}" data-st="con">Xem DN</button>${S.canEdit&&r.con?` <button class="btn sm" data-act="xfer-all" data-owner="${esc(r.o)}">Chuyển việc</button>`:''}</td></tr>`).join('')}
+  </tbody><tfoot><tr style="font-weight:700"><td class="full" style="padding:9px 12px">Toàn đơn vị</td><td class="num" data-l="Được giao">${nf(T.giao)}</td><td class="num" data-l="Đã xong">${nf(T.xong)}</td><td class="num" data-l="Còn lại">${nf(T.con)}</td><td class="num" data-l="Bị khóa">${nf(T.khoa)}</td><td class="full" data-l="Tiến độ">${pc(T.xong,T.giao)}%</td><td class="num s2" data-l="Xong trong ngày">${T.hn?'+'+T.hn:'0'}</td><td class="hide-m"></td></tr></tfoot></table></div>
+  <p class="small muted" style="margin:10px 0 0">Thanh tiến độ: xanh là đã xong, vàng là chưa làm, đỏ là đang bị khóa. “Được giao” gồm các DN đã được phân công kể từ khi theo dõi.</p></section>`;
+}
+
+function listRows(){
+  const f=S.f,q=f.q.trim().toLowerCase();
+  let r=[...S.dn.values()].filter(d=>{
+    if(f.owner!=='*'&&(d.owner||'')!==f.owner)return false;
+    if(f.st==='con'&&d.st==='da')return false;
+    if(['da','chua','khoa'].includes(f.st)&&d.st!==f.st)return false;
+    if(q&&!((d.mst||'').toLowerCase().includes(q)||(d.ten||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  r.sort((a,b)=>(b.tk||0)-(a.tk||0));
+  return r;
+}
+const PAGE=window.innerWidth<=640?20:50;
+function vList(){
+  const rows=listRows(),pages=Math.max(1,Math.ceil(rows.length/PAGE));
+  if(S.f.page>=pages)S.f.page=pages-1;
+  const cur=rows.slice(S.f.page*PAGE,S.f.page*PAGE+PAGE),offs=officers();
+  const optO=(sel,all)=>(all?`<option value="*"${sel==='*'?' selected':''}>Tất cả công chức</option>`:'')+`<option value=""${sel===''?' selected':''}>${NONE}</option>`+offs.map(o=>`<option value="${esc(o)}"${sel===o?' selected':''}>${esc(o)}</option>`).join('');
+  const nSel=S.sel.size;
+  return `<section class="panel"><h2>Danh sách doanh nghiệp<small>${nf(rows.length)} DN theo bộ lọc · sắp theo số tờ khai giảm dần</small></h2>
+  <div class="toolbar" style="margin-bottom:12px">
+    <select id="fOwner" aria-label="Lọc theo công chức">${optO(S.f.owner,true)}</select>
+    <select id="fSt" aria-label="Lọc theo tình trạng">${[['con','Còn phải thực hiện (chưa làm + bị khóa)'],['chua','Chưa làm sạch'],['khoa','Đang bị khóa'],['da','Đã làm sạch'],['all','Tất cả']].map(([v,t])=>`<option value="${v}"${S.f.st===v?' selected':''}>${t}</option>`).join('')}</select>
+    <input type="search" id="fQ" value="${esc(S.f.q)}" placeholder="Tìm mã số thuế hoặc tên DN" aria-label="Tìm DN" style="flex:1;min-width:200px">
+  </div>
+  ${S.canEdit?`<div class="toolbar" style="margin-bottom:12px"><span class="small muted">Đã chọn ${nSel} DN</span><select id="bulkTo" aria-label="Chuyển cho">${optO(offs[0]||'',false)}</select><button class="btn sm" data-act="bulk" ${nSel?'':'disabled'}>Chuyển DN đã chọn</button></div>`:''}
+  ${rows.length?`<div class="tbl-wrap rtw"><table class="rt rl"><thead><tr>${S.canEdit?`<th><input type="checkbox" id="selAll" aria-label="Chọn cả trang"></th>`:''}<th>Mã số thuế</th><th>Doanh nghiệp</th><th class="num">Số tờ khai</th><th>Tình trạng</th><th>Công chức</th><th>Ghi chú đơn vị</th></tr></thead><tbody>
+  ${cur.map(d=>{const n=S.notes.get(d.mst);return `<tr>${S.canEdit?`<td class="chk"><input type="checkbox" data-sel="${esc(d.mst)}"${S.sel.has(d.mst)?' checked':''} aria-label="Chọn ${esc(d.mst)}"></td>`:''}
+   <td data-l="MST">${esc(d.mst)}</td><td class="tn nm">${esc(d.ten)}${d.dt?`<div class="small muted">Đối tác: ${esc(d.dt)}</div>`:''}${d.gc?`<div class="small muted">${esc(d.gc)}</div>`:''}</td>
+   <td class="num" data-l="Số tờ khai">${nf(d.tk||0)}</td><td data-l="Tình trạng"><span class="pill ${ST[d.st][1]}">${ST[d.st][0]}</span>${d.acc?`<div class="small muted">${esc(d.acc)}</div>`:''}${d.han?`<div class="small muted">Hạn CKS ${esc(d.han)}</div>`:''}${d.st==='da'&&d.done?`<div class="small muted">Xong ${fD(d.done)}</div>`:''}</td>
+   <td class="full" data-l="Công chức">${S.canEdit?`<select data-own="${esc(d.mst)}" aria-label="Công chức phụ trách">${optO(d.owner||'',false)}</select>`:(d.owner?`<span class="who">${esc(d.owner)}</span>`:'<span class="muted">'+NONE+'</span>')}</td>
+   <td class="full" data-l="Ghi chú">${S.canWrite?`<input class="note" type="text" data-note="${esc(d.mst)}" value="${esc(n?n.text:'')}" placeholder="Ghi chú…" aria-label="Ghi chú cho ${esc(d.mst)}">`:esc(n?n.text:'')}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="pager"><span class="small muted">Trang ${S.f.page+1} / ${pages}</span><span><button class="btn sm" data-act="prev" ${S.f.page?'':'disabled'}>Trước</button> <button class="btn sm" data-act="next" ${S.f.page<pages-1?'':'disabled'}>Sau</button></span></div>`
+  :'<div class="empty"><b>Không có DN nào khớp bộ lọc</b>Thử đổi công chức hoặc tình trạng.</div>'}
+  </section>`;
+}
+
+function vHistory(){
+  const ds=[...S.days].reverse();
+  const last7=S.days.slice(-7);
+  const offs=new Set();last7.forEach(d=>Object.keys(d.bo||{}).forEach(k=>offs.add(k)));
+  const names=[...offs].sort((a,b)=>a===NONE?1:b===NONE?-1:a.localeCompare(b,'vi'));
+  const get=(d,o)=>d.bo&&d.bo[o]?d.bo[o][1]:null;
+  const dl=(a,b)=>{if(a==null||b==null)return '<span class="muted">–</span>';const x=a-b;return x<0?`<span class="delta-dn">${x}</span>`:x>0?`<span class="delta-up">+${x}</span>`:'<span class="muted">0</span>'};
+  return `<section class="panel"><h2>Số liệu từng ngày<small>mỗi lần nạp file là một dòng</small></h2><div class="tbl-wrap"><table><thead><tr><th>Ngày</th><th class="num">Tổng DN</th><th class="num">Đã làm sạch</th><th class="num">Chưa làm sạch</th><th class="num">Bị khóa</th><th class="num">Còn phải làm</th><th class="num">So với ngày trước</th></tr></thead><tbody>
+  ${ds.map((d,i)=>{const p=ds[i+1];return `<tr><td><b>${fD(d.id)}</b>${d.note?`<div class="small muted">${esc(d.note)}</div>`:''}</td><td class="num">${d.total!=null?nf(d.total):'–'}</td><td class="num">${d.da!=null?nf(d.da):'–'}</td><td class="num">${nf(d.chua||0)}</td><td class="num">${nf(d.khoa||0)}</td><td class="num"><b>${nf(d.rem||0)}</b></td><td class="num">${p&&p.rem!=null?dl(d.rem,p.rem):'<span class="muted">–</span>'}</td></tr>`}).join('')}
+  </tbody></table></div></section>
+  <section class="panel"><h2>Số DN còn lại của từng công chức qua các ngày<small>tối đa 7 ngày gần nhất</small></h2><div class="tbl-wrap"><table><thead><tr><th>Công chức</th>${last7.map(d=>`<th class="num">${fS(d.id)}</th>`).join('')}<th class="num">Biến động</th></tr></thead><tbody>
+  ${names.map(o=>`<tr><td><span class="pn">${av(o===NONE?'':o)}<span class="who">${esc(o)}</span></span></td>${last7.map(d=>`<td class="num">${get(d,o)==null?'–':nf(get(d,o))}</td>`).join('')}<td class="num">${last7.length>1?dl(get(last7[last7.length-1],o),get(last7[last7.length-2],o)):'–'}</td></tr>`).join('')}
+  </tbody></table></div></section>`;
+}
+
+/* ---------- writes ---------- */
+async function retry(fn){for(let i=0;i<3;i++){try{return await fn()}catch(e){if(e&&(e.code==='resource_exhausted'||e.code==='unavailable')){await sleep(700*(i+1));continue}throw e}}return fn()}
+function toast(t){S.err=t;const m=$('#main');let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.className='banner';b.setAttribute('role','status');m.prepend(b)}b.textContent=t;setTimeout(()=>{if(b.textContent===t)b.remove()},6000)}
+async function setOwner(msts,owner){
+  let n=0;
+  for(const m of msts){try{await retry(()=>db.doc('dn/'+m).update({owner}));n++}catch(e){toast('Không lưu được một số DN: '+(e.message||e.code));break}}
+  return n;
+}
+async function saveNote(mst,text){
+  text=text.trim();const old=S.notes.get(mst);if((old?old.text:'')===text)return;
+  try{if(text)await retry(()=>db.doc('notes/'+mst).set({text,at:new Date().toISOString()}));else await retry(()=>db.doc('notes/'+mst).delete())}
+  catch(e){toast('Không lưu được ghi chú: '+(e.message||e.code))}
+}
+
+/* ---------- modal ---------- */
+function openModal(h){$('#sheet').innerHTML=h;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true;S.imp=null;S.xfer=null}
+function offOpts(sel,skip){return officers().filter(o=>o!==skip).map(o=>`<option value="${esc(o)}"${o===sel?' selected':''}>${esc(o)}</option>`).join('')}
+function xferModal(owner){
+  const msts=[...S.dn.values()].filter(d=>(d.owner||'')===owner&&d.st!=='da').map(d=>d.mst);
+  S.xfer={msts};
+  openModal(`<h3>Chuyển việc</h3><p class="muted" style="margin:4px 0 12px">Chuyển <b>${msts.length}</b> DN còn phải làm của <b>${esc(owner||NONE)}</b> sang công chức khác. DN đã xong giữ nguyên.</p>
+  <label class="small muted" for="xTo">Chuyển cho</label><br><select id="xTo" style="width:100%;margin-top:4px">${offOpts('',owner)}</select>
+  <div class="actions"><button class="btn" data-act="close">Hủy</button><button class="btn primary" data-act="xfer-go">Chuyển ${msts.length} DN</button></div>`);
+}
+
+/* ---------- import ---------- */
+function normMst(v){let s=String(v==null?'':v).trim();if(/^\d+$/.test(s)){if(s.length===9||s.length===12)s='0'+s}return s.replace(/[^0-9A-Za-z_\-.~:@+]/g,'_')}
+function stOf(t){t=String(t||'').toLowerCase();if(/^không có/.test(t))return 'khong';if(/^đã/.test(t))return 'da';if(t.includes('khóa'))return 'khoa';return 'chua'}
+function readSheet(ws){
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const h=rows[i].map(x=>String(x).trim().toLowerCase());
+    const c={mst:h.indexOf('mã số thuế'),ten:h.indexOf('tên doanh nghiệp'),tk:h.indexOf('tổng số tk'),st:h.indexOf('tình trạng làm sạch'),acc:h.indexOf('trạng thái tài khoản'),han:h.indexOf('hạn cks'),gc:h.indexOf('ghi chú')};
+    if(c.mst>=0&&c.st>=0)return {c,rows:rows.slice(i+1)};
+  }
+  return null;
+}
+async function parseFile(file){
+  if(!window.XLSX)throw new Error('Chưa tải được thư viện đọc Excel. Hãy tải lại trang.');
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  let best=null;
+  wb.SheetNames.forEach(n=>{const r=readSheet(wb.Sheets[n]);if(!r)return;const score=(/chi\s*tiết/i.test(n)?1e6:0)+r.rows.length;if(!best||score>best.score)best={n,r,score}});
+  if(!best)throw new Error('Không thấy sheet có cột “Mã số thuế” và “Tình trạng làm sạch”.');
+  let date=null;
+  wb.SheetNames.forEach(n=>{if(date)return;const rs=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).slice(0,6);rs.forEach(r=>r.forEach(x=>{const m=!date&&/^\s*[Nn]gày\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(x));if(m)date=m[3]+'-'+pad(m[2])+'-'+pad(m[1])}))});
+  if(!date){const m=/(\d{1,2})[.\/](\d{1,2})/.exec(best.n);if(m)date=new Date().getFullYear()+'-'+pad(m[2])+'-'+pad(m[1])}
+  const {c,rows}=best.r,out=[];
+  rows.forEach(r=>{const mst=normMst(r[c.mst]);if(!mst)return;
+    out.push({mst,ten:String(r[c.ten]||'').trim(),tk:Number(r[c.tk])||0,st:stOf(r[c.st]),acc:c.acc>=0?String(r[c.acc]||'').trim():'',han:c.han>=0?String(r[c.han]||'').trim():'',gc:c.gc>=0?String(r[c.gc]||'').trim():''})});
+  if(!out.length)throw new Error('Sheet “'+best.n+'” không có dòng dữ liệu nào.');
+  return {sheet:best.n,date:date||today(),rows:out};
+}
+function plan(p,date){
+  const creates=[],updates=[],seen=new Set();
+  const cnt={total:p.rows.length,da:0,chua:0,khoa:0,khong:0,tkTot:0,tkDa:0};
+  let newDone=0,reopen=0;
+  p.rows.forEach(r=>{
+    seen.add(r.mst);cnt.tkTot+=r.tk;cnt[r.st]++;if(r.st==='da')cnt.tkDa+=r.tk;
+    if(r.st==='khong')return;
+    const e=S.dn.get(r.mst);
+    if(!e){if(r.st!=='da')creates.push({mst:r.mst,ten:r.ten,tk:r.tk,owner:'',st:r.st,acc:r.acc,han:r.han,gc:r.gc});return}
+    const patch={};
+    ['ten','tk','st','acc','han','gc'].forEach(k=>{if(r[k]!==(e[k]==null?(k==='tk'?0:''):e[k])&&!(k==='ten'&&!r.ten)&&!(k==='han'&&!r.han))patch[k]=r[k]});
+    if(patch.st==='da'&&e.st!=='da'){patch.done=date;newDone++}
+    if(patch.st&&patch.st!=='da'&&e.st==='da'){patch.done=null;reopen++}
+    if(Object.keys(patch).length)updates.push({mst:r.mst,patch});
+  });
+  let missing=0;S.dn.forEach((d,m)=>{if(!seen.has(m))missing++});
+  // simulate the resulting state for the daily snapshot
+  const sim=new Map();S.dn.forEach((d,m)=>sim.set(m,{owner:d.owner||'',st:d.st}));
+  updates.forEach(u=>{if(u.patch.st)sim.get(u.mst).st=u.patch.st});
+  creates.forEach(c=>sim.set(c.mst,{owner:'',st:c.st}));
+  const bo={};sim.forEach(v=>{const k=v.owner||NONE,g=bo[k]||(bo[k]=[0,0]);g[0]++;if(v.st!=='da')g[1]++});
+  const day={total:cnt.total,da:cnt.da,chua:cnt.chua,khoa:cnt.khoa,khong:cnt.khong,rem:cnt.chua+cnt.khoa,tkTotal:cnt.tkTot,tkDa:cnt.tkDa,bo,at:new Date().toISOString()};
+  return {creates,updates,newDone,reopen,missing,day,cnt};
+}
+function impModal(){
+  const I=S.imp;let h='';
+  if(!I||I.stage==='pick'){
+    h=`<h3>Cập nhật dữ liệu ngày mới</h3><p class="muted" style="margin:4px 0">Chọn file Excel do bộ phận thống kê gửi lúc 7h00. App đọc sheet “chi tiết”, đối chiếu theo mã số thuế và giữ nguyên phân công, ghi chú đã nhập.</p>
+    ${I&&I.error?`<div class="banner" style="margin-top:10px">${esc(I.error)}</div>`:''}
+    <label class="drop" id="drop" for="file" tabindex="0">Kéo thả file .xlsx vào đây hoặc bấm để chọn file<input type="file" id="file" accept=".xlsx,.xls" hidden></label>
+    <div class="actions"><button class="btn" data-act="close">Đóng</button></div>`;
+  }else if(I.stage==='preview'){
+    const P=I.plan,c=P.cnt;
+    h=`<h3>Kiểm tra trước khi cập nhật</h3><p class="muted" style="margin:4px 0">File: ${esc(I.name)} · sheet “${esc(I.p.sheet)}” · ${c.total} DN</p>
+    <label class="small muted" for="impDate">Ngày của dữ liệu</label><br><input type="date" id="impDate" value="${esc(I.date)}" style="margin-top:4px">
+    ${S.days.some(d=>d.id===I.date)?`<div class="banner" style="margin-top:10px">Ngày này đã có dữ liệu. Cập nhật sẽ ghi đè số liệu của ngày đó.</div>`:''}
+    <div class="kv"><span>Đã làm sạch</span><b>${nf(c.da)}</b><span>Chưa làm sạch</span><b>${nf(c.chua)}</b><span>Chưa làm sạch, đang bị khóa</span><b>${nf(c.khoa)}</b><span>Không có trong DS ĐKSD</span><b>${nf(c.khong)}</b>
+    <span>DN mới làm sạch so với dữ liệu đang theo dõi</span><b class="delta-dn">${P.newDone}</b>
+    <span>DN mới phát sinh cần phân công</span><b>${P.creates.length}</b>
+    <span>DN làm sạch rồi bị mở lại</span><b>${P.reopen}</b>
+    <span>DN đang theo dõi nhưng không có trong file</span><b>${P.missing}</b>
+    <span>DN có thay đổi thông tin</span><b>${P.updates.length}</b></div>
+    <div class="actions"><button class="btn" data-act="close">Hủy</button><button class="btn primary" data-act="imp-go">Xác nhận cập nhật</button></div>`;
+  }else if(I.stage==='run'){
+    h=`<h3>Đang cập nhật…</h3><p class="muted" id="impMsg" style="margin:4px 0">Vui lòng không đóng trang.</p><div class="prog"><i id="impBar"></i></div>`;
+  }else if(I.stage==='done'){
+    h=`<h3>Đã cập nhật dữ liệu ngày ${fD(I.date)}</h3><p class="muted" style="margin:4px 0">${I.msg}</p><div class="actions"><button class="btn primary" data-act="close">Xong</button></div>`;
+  }
+  openModal(h);
+}
+async function runImport(){
+  const I=S.imp,P=I.plan,jobs=[];
+  P.creates.forEach(c=>jobs.push(()=>db.doc('dn/'+c.mst).set({...c,first:I.date})));
+  P.updates.forEach(u=>jobs.push(()=>db.doc('dn/'+u.mst).update(u.patch)));
+  I.stage='run';impModal();
+  try{
+    for(let i=0;i<jobs.length;i++){await retry(jobs[i]);const b=$('#impBar');if(b)b.style.width=Math.round((i+1)/(jobs.length+1)*100)+'%'}
+    await retry(()=>db.doc('days/'+I.date).set(P.day));
+    I.stage='done';I.msg=`${P.newDone} DN mới làm sạch, ${P.creates.length} DN mới cần phân công, ${P.updates.length} DN đổi thông tin. Nhớ bấm “Xuất du-lieu.js” để người xem thấy số liệu mới.`;impModal();
+  }catch(e){I.stage='pick';I.error='Cập nhật dừng giữa chừng: '+(e.message||e.code)+'. Dữ liệu đã ghi vẫn được giữ; chọn lại file và cập nhật lại để hoàn tất.';impModal()}
+}
+async function onFile(file){
+  if(!file)return;
+  try{const p=await parseFile(file);S.imp={stage:'preview',p,name:file.name,date:p.date,plan:plan(p,p.date)}}
+  catch(e){S.imp={stage:'pick',error:e.message||String(e)}}
+  impModal();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;
+  if(a==='import'){S.imp={stage:'pick'};impModal()}
+  else if(a==='close')closeModal();
+  else if(a==='goto-list'){e.preventDefault();S.f.owner=t.dataset.owner!==undefined?t.dataset.owner:'*';S.f.st=t.dataset.st||'con';S.f.page=0;S.f.q='';location.hash='#danh-sach';S.tab='danh-sach';render()}
+  else if(a==='prev'){S.f.page--;render()}
+  else if(a==='next'){S.f.page++;render()}
+  else if(a==='add-off'){const el=$('#newOff'),n=el.value.trim();if(!n)return;if(officers().includes(n)){toast('Công chức này đã có trong danh sách.');return}
+    try{await retry(()=>db.doc('meta/config').set({...S.cfg,officers:[...(S.cfg.officers||[]),n]}))}catch(x){toast('Không lưu được: '+(x.message||x.code))}}
+  else if(a==='xfer-all')xferModal(t.dataset.owner);
+  else if(a==='xfer-go'){const to=$('#xTo').value,msts=S.xfer.msts;if(!to)return;t.disabled=true;t.textContent='Đang chuyển…';const n=await setOwner(msts,to);closeModal();toast('Đã chuyển '+n+' DN cho '+to+'.')}
+  else if(a==='bulk'){const to=$('#bulkTo').value,ms=[...S.sel];if(!ms.length)return;t.disabled=true;const n=await setOwner(ms,to);S.sel.clear();toast('Đã chuyển '+n+' DN cho '+(to||NONE)+'.')}
+  else if(a==='imp-go')runImport();
+  else if(a==='export')exportData();
+  else if(a==='export-pub')exportPublic();
+  else if(a==='export-share')exportShare();
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='file')onFile(t.files[0]);
+  else if(t.id==='impDate'&&S.imp){S.imp.date=t.value;S.imp.plan=plan(S.imp.p,t.value);impModal();}
+  else if(t.id==='fOwner'){S.f.owner=t.value;S.f.page=0;if(!ADMIN)try{localStorage.setItem('dl-me',t.value)}catch(e){}render()}
+  else if(t.id==='fSt'){S.f.st=t.value;S.f.page=0;render()}
+  else if(t.id==='selAll'){listRows().slice(S.f.page*PAGE,S.f.page*PAGE+PAGE).forEach(d=>t.checked?S.sel.add(d.mst):S.sel.delete(d.mst));render()}
+  else if(t.dataset.sel!==undefined){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);render()}
+  else if(t.dataset.own!==undefined){await setOwner([t.dataset.own],t.value)}
+  else if(t.dataset.note!==undefined){await saveNote(t.dataset.note,t.value)}
+});
+let qT;document.addEventListener('input',e=>{if(e.target.id==='fQ'){clearTimeout(qT);const v=e.target.value;qT=setTimeout(()=>{S.f.q=v;S.f.page=0;const pos=v.length;render();const i=$('#fQ');if(i){i.focus();i.setSelectionRange(pos,pos)}},250)}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.note!==undefined&&pending)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.note!==undefined))sched()},0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&(!S.imp||S.imp.stage!=='run'))closeModal();if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.note!==undefined)e.target.blur()});
+document.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();onFile(e.dataTransfer.files[0])}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&(!S.imp||S.imp.stage!=='run'))closeModal()});
+function route(){S._enter=true;const h=location.hash.slice(1);S.tab=['tong-quan','cong-chuc','danh-sach','lich-su'].includes(h)?h:'tong-quan';render()}
+addEventListener('hashchange',()=>{route();try{window.scrollTo(0,0)}catch(e){}});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S.tab==='tong-quan'&&loaded())sched()},200)});
+
+/* ---------- boot ---------- */
+const ADMIN=false;
+function updateChrome(){
+  const e=document.getElementById('btnExport'),d=document.getElementById('dirtyChip'),i=document.getElementById('btnImport');
+  if(e){e.hidden=!ADMIN;e.classList.toggle('primary',!!S.dirty)}
+  if(i)i.classList.toggle('primary',!S.dirty);
+  if(d)d.hidden=!(ADMIN&&S.dirty);
+}
+function makeLocal(){
+  const src=window.DULIEU||{};
+  let D=JSON.parse(JSON.stringify({dn:src.dn||{},notes:src.notes||{},days:src.days||{},meta:src.meta||{}}));
+  const KEY='dl-lamsach-hqkcn-dn';
+  if(ADMIN){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.base===(src.exportedAt||'')&&o.data){D=o.data;S.dirty=true}}catch(e){}}
+  const subs=[],pend=new Set();let tm=0;
+  const sd=(id,v)=>({id,exists:v!==undefined,data:()=>v,metadata:{fromCache:false}});
+  const cs=c=>{const docs=Object.entries(D[c]||{}).map(([id,v])=>sd(id,v));return{docs,size:docs.length,metadata:{fromCache:false}}};
+  const flush=()=>{tm=0;const l=[...pend];pend.clear();l.forEach(c=>subs.forEach(s=>{if(s.c!==c)return;if(s.id==null)s.f(cs(c));else s.f(sd(s.id,(D[c]||{})[s.id]))}))};
+  const emit=c=>{pend.add(c);if(!tm)tm=setTimeout(flush,15)};
+  const persist=()=>{S.dirty=true;try{localStorage.setItem(KEY,JSON.stringify({base:src.exportedAt||'',data:D,at:Date.now()}))}catch(e){}updateChrome()};
+  const guard=()=>{if(!ADMIN)throw{code:'invalid_argument',message:'Bản này chỉ để xem.'}};
+  const cl=x=>JSON.parse(JSON.stringify(x));
+  const mk=(c,id)=>({
+    async set(x){guard();(D[c]=D[c]||{})[id]=cl(x);persist();emit(c)},
+    async update(x){guard();const o=(D[c]||{})[id];if(!o)throw{code:'invalid_argument',message:'Không có bản ghi cần cập nhật'};Object.assign(o,cl(x));persist();emit(c)},
+    async delete(){guard();if(D[c])delete D[c][id];persist();emit(c)},
+    onSnapshot(f){subs.push({c,id,f});setTimeout(()=>f(sd(id,(D[c]||{})[id])),0);return()=>{}}
+  });
+  return{
+    collection:c=>({onSnapshot(f){subs.push({c,id:null,f});setTimeout(()=>f(cs(c)),0);return()=>{}}}),
+    doc:p=>{const i=p.indexOf('/');return mk(p.slice(0,i),p.slice(i+1))},
+    snapshot:()=>({exportedAt:new Date().toISOString(),dn:D.dn,notes:D.notes,days:D.days,meta:D.meta})
+  };
+}
+function exportData(){
+  const o=db.snapshot();
+  const txt='/* Dữ liệu theo dõi làm sạch DN - Hải quan Khu công nghiệp Đà Nẵng. Tạo bởi quan-tri.html lúc '+new Date().toLocaleString('vi-VN')+'. Không sửa tay. */\nwindow.DULIEU='+JSON.stringify(o).replace(/</g,'\\u003c')+';\n';
+  const b=new Blob([txt],{type:'text/javascript;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='du-lieu.js';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  toast('Đã xuất du-lieu.js ('+Math.round(txt.length/1024)+' KB). Chép file này vào thư mục trên hệ thống, thay file cũ.');
+}
+function exportPublic(){
+  const tpl=document.getElementById('pubTpl').textContent.replace(/<\\\/script/g,'</script');
+  const o=db.snapshot(),ds=Object.entries(o.days).map(([id,v])=>({id,total:v.total,da:v.da,chua:v.chua,khoa:v.khoa,khong:v.khong,rem:v.rem,tkDa:v.tkDa,tkTotal:v.tkTotal,at:v.at}));
+  ds.sort((a,b)=>a.id<b.id?-1:1);const last=ds.length?ds[ds.length-1].id:'';
+  const off={},cl={};
+  Object.values(o.dn).forEach(d=>{if(d.st==='da'&&d.done)cl[d.done]=(cl[d.done]||0)+1;const k=d.owner||'';if(!k)return;const p=off[k]||(off[k]={giao:0,xong:0,chua:0,khoa:0,hn:0});p.giao++;if(d.st==='da'){p.xong++;if(d.done===last)p.hn++}else if(d.st==='khoa')p.khoa++;else p.chua++});
+  const TH={exportedAt:new Date().toISOString(),deadline:((o.meta||{}).config||{}).deadline||'2026-12-31',days:ds,officers:off,cl,rem:ds.length?ds[ds.length-1].rem:0};
+  const html=tpl.replace(/\/\*TH_START\*\/[\s\S]*?\/\*TH_END\*\//,()=>JSON.stringify(TH).replace(/</g,'\\u003c'));
+  const b=new Blob([html],{type:'text/html;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='tong-quan-cong-khai.html';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  toast('Đã xuất tong-quan-cong-khai.html. File này chỉ có số liệu tổng hợp, không có danh sách DN. Tải file lên nơi đặt trang công khai, thay file cũ.');
+}
+function exportShare(){
+  const tpl=document.getElementById('viewTpl').textContent.replace(/<\\\/script/g,'</script');
+  const o=db.snapshot();
+  const data='<scr'+'ipt>window.DULIEU='+JSON.stringify(o).replace(/</g,'\\u003c')+';</scr'+'ipt>';
+  const html=tpl.replace('<scr'+'ipt src="du-lieu.js"></scr'+'ipt>',()=>data);
+  const ds=Object.keys(o.days).sort(),last=ds.length?ds[ds.length-1]:'';
+  const name='theo-doi-lam-sach-'+(last?last.slice(8)+'-'+last.slice(5,7):'moi')+'.html';
+  const b=new Blob([html],{type:'text/html;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  toast('Đã xuất '+name+'. File này có sẵn số liệu và danh sách DN, gửi cho mọi người mở bằng trình duyệt.');
+}
+async function boot(){
+  route();
+  if(!window.DULIEU){S.noDb=true;render();return}
+  db=makeLocal();S.canEdit=ADMIN;S.canWrite=ADMIN;
+  try{if(!ADMIN){const me=localStorage.getItem('dl-me');if(me!==null&&(me===''||(window.DULIEU.dn&&Object.values(window.DULIEU.dn).some(d=>d.owner===me))))S.f.owner=me}}catch(e){}
+  try{const f=document.querySelector('footer'),t=new Date(window.DULIEU.exportedAt);if(f&&!isNaN(t))f.textContent+=' · Dữ liệu xuất lúc '+t.toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}catch(e){}
+  setTimeout(()=>{if(!loaded()){S.slow=true;render()}},10000);
+  const err=k=>e=>{S.err=k;if(e&&e.code==='revoked'){S.noDb=true}render()};
+  db.collection('dn').onSnapshot(s=>{S.dn=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache||s.size)S.ready.dn=1;sched()},err('dn'));
+  db.collection('notes').onSnapshot(s=>{S.notes=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.notes=1;sched()},err('notes'));
+  db.collection('days').onSnapshot(s=>{S.days=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1);if(!s.metadata.fromCache||s.size)S.ready.days=1;sched()},err('days'));
+  db.doc('meta/config').onSnapshot(s=>{if(s.exists)S.cfg={deadline:'2026-12-31',officers:[],...s.data()};S.ready.cfg=1;sched()},err('cfg'));
+}
+boot();
+setInterval(tickClock,10000);
+})();
+</script>
+</body></html>
